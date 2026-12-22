@@ -55,7 +55,8 @@ SpkTModel >> announcer [
 { #category : 'work in progress' }
 SpkTModel >> notYetImplemented: aString [
 
-	SpkPresenter notYetImplemented: aString
+	"Headless: no presenter to inform; Cuis NotYetImplemented, author's text kept"
+	NotYetImplemented signal: aString , ' not yet implemented (shucks)'
 ]
 
 { #category : 'accessing' }

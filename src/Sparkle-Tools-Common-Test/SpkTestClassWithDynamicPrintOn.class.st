@@ -18,7 +18,8 @@ SpkTestClassWithDynamicPrintOn class >> printOnAction: aBlock [
 { #category : 'printing' }
 SpkTestClassWithDynamicPrintOn >> printOn: aStream [
 
-	printOnAction cull: aStream
+	"every printOnAction block takes the stream"
+	printOnAction value: aStream
 ]
 
 { #category : 'accessing' }

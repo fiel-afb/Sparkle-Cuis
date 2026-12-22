@@ -31,7 +31,7 @@ SpkConnectionProfile class >> addProfile: connectionProfile [
 	(self connectionProfileExists: connectionProfile) ifTrue: [ 
 		self inform: 'Cannot add duplicate named profile'. ^false ].
 	self profiles add: connectionProfile.
-	ProfileAnnouncer announce:
+	self profileAnnouncer announce:
 		(SpkConnectionProfileAddedAnnouncement new profiles:
 			 (Array with: connectionProfile)).
 	^true
@@ -58,7 +58,7 @@ SpkConnectionProfile class >> profileAnnouncer [
 { #category : 'accessing' }
 SpkConnectionProfile class >> profileChanged: connectionProfile [
 
-	ProfileAnnouncer announce:
+	self profileAnnouncer announce:
 		(SpkConnectionProfileChangedAnnouncement new profiles:
 			 (Array with: connectionProfile))
 ]
@@ -81,7 +81,7 @@ SpkConnectionProfile class >> profiles: collection [
 SpkConnectionProfile class >> removeProfiles: connectionProfiles [
 
 	Profiles removeAll: connectionProfiles.
-	ProfileAnnouncer announce:
+	self profileAnnouncer announce:
 		(SpkConnectionProfileRemovedAnnouncement new profiles:
 			 connectionProfiles)
 ]
@@ -110,7 +110,7 @@ SpkConnectionProfile >> disconnect [
 	self connection ifNotNil: [ :conn | 
 		conn close.
 		taskspace := nil.
-		ProfileAnnouncer announce:
+		self class profileAnnouncer announce:
 			(SpkConnectionProfileDisconnectedAnnouncement new profiles:
 				 (Array with: self)) ]
 ]
@@ -169,7 +169,7 @@ SpkConnectionProfile >> initialize [
 SpkConnectionProfile >> initializeTaskspaceForConnection: anRSRConnection [
 
 	taskspace := SpkTaskspace forConnection: anRSRConnection.
-	ProfileAnnouncer announce:
+	self class profileAnnouncer announce:
 		(SpkConnectionProfileConnectedAnnouncement new profiles:
 			 (Array with: self))
 ]

@@ -80,10 +80,11 @@ SpkGCIConnectionProfile >> disconnect [
 { #category : 'displaying' }
 SpkGCIConnectionProfile >> displayString [
 
+	"Cuis has no #putOn:"
 	| displayString |
 	displayString := super displayString.
 	^ String streamContents: [ :stream | 
-		  displayString putOn: stream.
+		  stream nextPutAll: displayString.
 		  stream
 			  space;
 			  nextPutAll: version;

@@ -156,6 +156,7 @@ SpkGCIConnectionProfile >> path: anObject [
 SpkGCIConnectionProfile >> setupRSRConnection [
 
 	"Make and answer an RSR connection"
+	"Cuis names #unsignedShortAt:bigEndian: #uint16At:bigEndian:"
 
 	| detailBytes initiator thePort token |
 	detailBytes := session
@@ -179,7 +180,7 @@ SpkGCIConnectionProfile >> setupRSRConnection [
 		connection := (SessionTemps current at: #PendingConnectionAcceptor) waitForConnection.
 		SessionTemps current removeKey: #PendingConnectionAcceptor.
 		connection waitUntilClose.'.
-	thePort := detailBytes unsignedShortAt: 1 bigEndian: true.
+	thePort := detailBytes uint16At: 1 bigEndian: true.
 	token := RsrToken bytes: (detailBytes copyFrom: 3 to: 18).
 	initiator := RsrGciInitiateConnection host: host port: thePort token: token.
 	^ initiator connect

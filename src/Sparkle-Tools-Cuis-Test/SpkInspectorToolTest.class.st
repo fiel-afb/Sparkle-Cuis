@@ -66,8 +66,9 @@ SpkInspectorToolTest >> testFieldToolsSize [
 	self newInspectorToolOn: nil.
 	self assert: self fieldToolsSize equals: 0.
 
+	"Cuis 7.8: UndefinedObject class has 9 named instvars (Pharo: 11)"
 	self newInspectorToolOn: nil class.
-	self assert: self fieldToolsSize equals: 11.
+	self assert: self fieldToolsSize equals: 9.
 
 	self newInspectorToolOn: 42.
 	self assert: self fieldToolsSize equals: 0.
@@ -82,8 +83,9 @@ SpkInspectorToolTest >> testFieldToolsSize [
 	self assert: self fieldToolsSize equals: 2.
 
 	"ZeroDivide has both inherited and declared named instvars"
+	"Cuis 7.8: ZeroDivide has 9 (Pharo: 7)"
 	self newInspectorToolOn: ZeroDivide new.
-	self assert: self fieldToolsSize equals: 7.
+	self assert: self fieldToolsSize equals: 9.
 
 	"Class with both named and indexed instvars."
 	self newInspectorToolOn: (SpkTestClassWithNamedAndIndexedInstvars new: 5).

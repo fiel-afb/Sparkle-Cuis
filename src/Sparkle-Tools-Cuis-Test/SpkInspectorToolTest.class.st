@@ -24,7 +24,8 @@ SpkInspectorToolTest >> objectWithErroneousPrintOn [
 { #category : 'accessing' }
 SpkInspectorToolTest >> objectWithInfinitePrintOn [
 
-	^SpkTestClassWithDynamicPrintOn printOnAction: [:stream | [ stream << 'done yet? ' ] repeat]
+	"Cuis has no Stream>><<"
+	^SpkTestClassWithDynamicPrintOn printOnAction: [:stream | [ stream nextPutAll: 'done yet? ' ] repeat]
 ]
 
 { #category : 'tests' }

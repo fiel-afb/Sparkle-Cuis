@@ -23,10 +23,11 @@ Class {
 { #category : 'printing' }
 SpkPaneServiceAnnouncement >> printOn: aStream [
 
+	"Cuis has no Stream>><<"
 	super printOn: aStream.
-	aStream << ' requestId '.
+	aStream nextPutAll: ' requestId '.
 	requestId printOn: aStream.
-	aStream << ' service '.
+	aStream nextPutAll: ' service '.
 	service printOn: aStream
 ]
 

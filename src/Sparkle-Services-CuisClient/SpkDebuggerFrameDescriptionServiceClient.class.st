@@ -36,6 +36,7 @@ SpkDebuggerFrameDescriptionServiceClient >> frameServiceForRequest: aRequestId [
 { #category : 'printing' }
 SpkDebuggerFrameDescriptionServiceClient >> printOn: aStream [
 
-	aStream << 'DebuggerFrameService '.
+	"Cuis has no Stream>><<"
+	aStream nextPutAll: 'DebuggerFrameService '.
 	description printOn: aStream
 ]

@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andros <andros@local>
+Date: Mon, 21 Dec 2026 22:54:41 -0300
+Subject: [PATCH 02/16] SpkTestClassWithDynamicPrintOn>>printOn: value: instead
+ of cull:
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+SpkTestClassWithDynamicPrintOn>>printOn: — `cull:` -> `value:`. The only
+replace in a common package (Sparkle-Tools-Common-Test). Cuis 7.8 has no
+`cull:` in the kernel; every block passed to printOnAction: in upstream
+takes one argument (SpkInspectorToolTest in Sparkle-Tools-Pharo-Test and
+Sparkle-Tools-GemStone-Test: `[:stream | ...]`), so `value:` behaves the
+same in all three dialects. No dialect comment.
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ .../SpkTestClassWithDynamicPrintOn.class.st                    | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/Sparkle-Tools-Common-Test/SpkTestClassWithDynamicPrintOn.class.st b/src/Sparkle-Tools-Common-Test/SpkTestClassWithDynamicPrintOn.class.st
+index 50929a9..6c908ed 100644
+--- a/src/Sparkle-Tools-Common-Test/SpkTestClassWithDynamicPrintOn.class.st
++++ b/src/Sparkle-Tools-Common-Test/SpkTestClassWithDynamicPrintOn.class.st
+@@ -18,7 +18,8 @@ SpkTestClassWithDynamicPrintOn class >> printOnAction: aBlock [
+ { #category : 'printing' }
+ SpkTestClassWithDynamicPrintOn >> printOn: aStream [
+ 
+-	printOnAction cull: aStream
++	"every printOnAction block takes the stream"
++	printOnAction value: aStream
+ ]
+ 
+ { #category : 'accessing' }
+-- 
+2.53.0.windows.1
+

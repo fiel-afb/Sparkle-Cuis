@@ -124,3 +124,10 @@ GCI mode, and `cuis/tools/run.sh` with `cuis/tools/headless-session.st`, which r
 
 MIT (see `LICENSE`). Sparkle is Copyright (c) 2017-2025 GemTalk Systems, under the MIT license; the port is
 Copyright (c) 2026 Andros. GemStone/S is a product of GemTalk Systems.
+
+## Maintenance
+
+The Cuis port is a patch series on top of upstream. Each series is an immutable branch named after the upstream commit it sits on (`cuis-e74e475` today); `cuis` is a moving pointer to the current series.
+When upstream moves, a new series is created by rebasing the current one onto the new base (never by merging), the `git range-diff` between the two series is saved under `cuis/doc/`, `cuis/pkg` is regenerated with Tonel-Pck, the tests run, and only then `cuis` moves.
+`cuis/patches/` is the same series as files (`git format-patch`, commits touching `src/` only): read them there if you prefer patches to branches; `git diff <base>..cuis -- src/` shows the whole change at once.
+The script that does this lives with the house tooling (`sync-upstream.sh`); it refuses to rewrite a named series.

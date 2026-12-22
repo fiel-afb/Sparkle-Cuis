@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andros <andros@local>
+Date: Mon, 21 Dec 2026 22:54:43 -0300
+Subject: [PATCH 13/16] SpkConnectionProfile>>isConnected: notNil
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+SpkConnectionProfile>>isConnected — isNotNil -> notNil (the Cuis name).
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ src/Sparkle-Headless/SpkConnectionProfile.class.st | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/Sparkle-Headless/SpkConnectionProfile.class.st b/src/Sparkle-Headless/SpkConnectionProfile.class.st
+index 47d7ca3..6839acd 100644
+--- a/src/Sparkle-Headless/SpkConnectionProfile.class.st
++++ b/src/Sparkle-Headless/SpkConnectionProfile.class.st
+@@ -177,7 +177,8 @@ SpkConnectionProfile >> initializeTaskspaceForConnection: anRSRConnection [
+ { #category : 'testing' }
+ SpkConnectionProfile >> isConnected [
+ 
+-	^ self connection isNotNil
++	"Cuis has no #isNotNil"
++	^ self connection notNil
+ ]
+ 
+ { #category : 'testing' }
+-- 
+2.53.0.windows.1
+

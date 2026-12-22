@@ -1,0 +1,49 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andros <andros@local>
+Date: Mon, 21 Dec 2026 22:54:41 -0300
+Subject: [PATCH 03/16] SpkSmallStack>>initializeForLimit: OrderedCollection
+ new, in an extension of Sparkle-Tools-Cuis
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+SpkSmallStack>>initializeForLimit: (extension in Sparkle-Tools-Cuis; it
+overrides the method of Tools-Common, which stays unpatched) —
+`OrderedCollection new: maxElements` -> `OrderedCollection new`. Cuis
+refuses `new:` on OrderedCollection («Better call #new instead»). The
+limit is enforced by enforceLimit, not by the capacity. Same arrangement
+as upstream: a platform difference goes into an extension in the
+platform package (SpkEvaluatorTool.extension.st and SpkTool.extension.st
+in Sparkle-Tools-Pharo and Sparkle-Tools-GemStone). Reached only by the
+server-side tools and their tests (SpkSmallStackTest,
+SpkUndoManagerTest).
+
+Not patched: `IdentityDictionary new:` / `IdentitySet new:` in
+SpkInspectorSetViewServiceServer — server code that runs only in the
+stone; no test without a stone reaches it.
+
+Upstream-precedent: dcb9c97
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ src/Sparkle-Tools-Cuis/SpkSmallStack.extension.st | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+ create mode 100644 src/Sparkle-Tools-Cuis/SpkSmallStack.extension.st
+
+diff --git a/src/Sparkle-Tools-Cuis/SpkSmallStack.extension.st b/src/Sparkle-Tools-Cuis/SpkSmallStack.extension.st
+new file mode 100644
+index 0000000..c530d03
+--- /dev/null
++++ b/src/Sparkle-Tools-Cuis/SpkSmallStack.extension.st
+@@ -0,0 +1,8 @@
++Extension { #name : 'SpkSmallStack' }
++
++{ #category : '*Sparkle-Tools-Cuis' }
++SpkSmallStack >> initializeForLimit: maxElements [
++	"Cuis refuses OrderedCollection new:"
++	limit := maxElements.
++	elements := OrderedCollection new
++]
+-- 
+2.53.0.windows.1
+

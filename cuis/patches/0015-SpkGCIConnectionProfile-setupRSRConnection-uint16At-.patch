@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andros <andros@local>
+Date: Mon, 21 Dec 2026 22:54:43 -0300
+Subject: [PATCH 15/16] SpkGCIConnectionProfile>>setupRSRConnection:
+ uint16At:bigEndian:
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+SpkGCIConnectionProfile>>setupRSRConnection — `detailBytes
+unsignedShortAt: 1 bigEndian: true` -> `detailBytes uint16At: 1
+bigEndian: true`: the same access (2 unsigned bytes, big-endian) under
+the Cuis name; Cuis has no unsignedShortAt:bigEndian:. The rest of the
+method (the string the gem executes, executeStringNb:,
+RsrGciInitiateConnection host:port:token:) is unchanged.
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ src/Sparkle-Headless/SpkGCIConnectionProfile.class.st | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/Sparkle-Headless/SpkGCIConnectionProfile.class.st b/src/Sparkle-Headless/SpkGCIConnectionProfile.class.st
+index 6a12f87..be7f74d 100644
+--- a/src/Sparkle-Headless/SpkGCIConnectionProfile.class.st
++++ b/src/Sparkle-Headless/SpkGCIConnectionProfile.class.st
+@@ -156,6 +156,7 @@ SpkGCIConnectionProfile >> path: anObject [
+ SpkGCIConnectionProfile >> setupRSRConnection [
+ 
+ 	"Make and answer an RSR connection"
++	"Cuis names #unsignedShortAt:bigEndian: #uint16At:bigEndian:"
+ 
+ 	| detailBytes initiator thePort token |
+ 	detailBytes := session
+@@ -179,7 +180,7 @@ SpkGCIConnectionProfile >> setupRSRConnection [
+ 		connection := (SessionTemps current at: #PendingConnectionAcceptor) waitForConnection.
+ 		SessionTemps current removeKey: #PendingConnectionAcceptor.
+ 		connection waitUntilClose.'.
+-	thePort := detailBytes unsignedShortAt: 1 bigEndian: true.
++	thePort := detailBytes uint16At: 1 bigEndian: true.
+ 	token := RsrToken bytes: (detailBytes copyFrom: 3 to: 18).
+ 	initiator := RsrGciInitiateConnection host: host port: thePort token: token.
+ 	^ initiator connect
+-- 
+2.53.0.windows.1
+

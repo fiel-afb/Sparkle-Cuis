@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andros <andros@local>
+Date: Mon, 21 Dec 2026 22:54:42 -0300
+Subject: [PATCH 06/16] SpkTModel>>notYetImplemented: signal NotYetImplemented,
+ no presenter
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+SpkTModel>>notYetImplemented: — `SpkPresenter notYetImplemented:
+aString` (UI; it sends inform:) -> `NotYetImplemented signal: aString ,
+' not yet implemented (shucks)'` (Cuis's NotYetImplemented, upstream's
+text). In Cuis inform: opens a PopUpMenu, which a headless image does
+not have, and the service client package would otherwise depend on the
+UI package. Upstream's category 'work in progress' is kept (flattened as
+'work in progress (SpkTModel)'), so the selector can still be found.
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ src/Sparkle-Services-CuisClient/SpkTModel.trait.st | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/Sparkle-Services-CuisClient/SpkTModel.trait.st b/src/Sparkle-Services-CuisClient/SpkTModel.trait.st
+index b65d3a9..7e46b63 100644
+--- a/src/Sparkle-Services-CuisClient/SpkTModel.trait.st
++++ b/src/Sparkle-Services-CuisClient/SpkTModel.trait.st
+@@ -55,7 +55,8 @@ SpkTModel >> announcer [
+ { #category : 'work in progress' }
+ SpkTModel >> notYetImplemented: aString [
+ 
+-	SpkPresenter notYetImplemented: aString
++	"Headless: no presenter to inform; Cuis NotYetImplemented, author's text kept"
++	NotYetImplemented signal: aString , ' not yet implemented (shucks)'
+ ]
+ 
+ { #category : 'accessing' }
+-- 
+2.53.0.windows.1
+

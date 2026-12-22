@@ -1,0 +1,2865 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andros <andros@local>
+Date: Mon, 21 Dec 2026 22:53:40 -0300
+Subject: [PATCH 01/16] Add Cuis client packages, copied from the Pharo client
+ packages
+
+One client package per platform, as for Pharo and GemStone:
+
+  Sparkle-TestBase-Cuis        <- Sparkle-TestBase-Pharo
+  Sparkle-Tools-Cuis           <- Sparkle-Tools-Pharo
+  Sparkle-Tools-Cuis-Test      <- Sparkle-Tools-Pharo-Test
+  Sparkle-Services-CuisClient  <- Sparkle-Services-PharoClient
+  Sparkle-Headless             <- Sparkle-Presenters (SpkConnectionProfile,
+                                  SpkDirectConnectionProfile, SpkGCIConnectionProfile
+                                  and the six SpkConnectionProfile*Announcements)
+                                  + SpkTaskspace (Sparkle-Application)
+
+Verbatim copies: only the package prefix of the class categories and of the
+extension categories (*Sparkle-Tools-Pharo -> *Sparkle-Tools-Cuis) is renamed.
+The PackageManifest classes (Pharo tool metadata) are not copied. The Cuis
+changes follow, one commit each.
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ .../SpkConnectionProfile.class.st             | 235 ++++++++++++++++
+ ...onnectionProfileAddedAnnouncement.class.st |   5 +
+ .../SpkConnectionProfileAnnouncement.class.st |  20 ++
+ ...nectionProfileChangedAnnouncement.class.st |   5 +
+ ...ctionProfileConnectedAnnouncement.class.st |   5 +
+ ...onProfileDisconnectedAnnouncement.class.st |   5 +
+ ...nectionProfileRemovedAnnouncement.class.st |   5 +
+ .../SpkDirectConnectionProfile.class.st       |  88 ++++++
+ .../SpkGCIConnectionProfile.class.st          | 240 +++++++++++++++++
+ src/Sparkle-Headless/SpkTaskspace.class.st    | 252 ++++++++++++++++++
+ src/Sparkle-Headless/package.st               |   1 +
+ .../SpkActionCompleteAnnouncement.class.st    |  12 +
+ .../SpkBrokenPromiseError.class.st            |  18 ++
+ .../SpkCompilationErrorServiceClient.class.st |   7 +
+ .../SpkContentsChangedAnnouncement.class.st   |  18 ++
+ ...ggerFrameDescriptionServiceClient.class.st |  41 +++
+ .../SpkDebuggerFrameServiceClient.class.st    |  65 +++++
+ .../SpkDebuggerServiceClient.class.st         |  56 ++++
+ .../SpkEvaluatorServiceClient.class.st        | 131 +++++++++
+ .../SpkExplorerServiceClient.class.st         |  18 ++
+ .../SpkIdentifiedAnnouncement.class.st        |  34 +++
+ ...pkIndependentExplorerAnnouncement.class.st |  20 ++
+ .../SpkInspectorFieldServiceClient.class.st   |  37 +++
+ .../SpkInspectorRawViewServiceClient.class.st |  13 +
+ .../SpkInspectorServiceClient.class.st        |  35 +++
+ .../SpkInspectorSetViewServiceClient.class.st |  13 +
+ .../SpkNewTaskspaceAnnouncement.class.st      |  33 +++
+ .../SpkPaneServiceAnnouncement.class.st       |  41 +++
+ .../SpkProcessListServiceClient.class.st      |  35 +++
+ .../SpkProcessServiceClient.class.st          |  44 +++
+ ...SpkProcessTerminatedServiceClient.class.st |   7 +
+ .../SpkRuntimeErrorServiceClient.class.st     |   7 +
+ .../SpkSuccessServiceClient.class.st          |   5 +
+ .../SpkTLinkedService.trait.st                |  19 ++
+ .../SpkTModel.trait.st                        |  85 ++++++
+ .../SpkTPaneService.trait.st                  |  31 +++
+ .../SpkTPromise.trait.st                      |  21 ++
+ ...SpkTaskspaceRegistryServiceClient.class.st |  29 ++
+ .../SpkTaskspaceResponseAnnouncement.class.st |  28 ++
+ .../SpkTaskspaceServiceClient.class.st        | 107 ++++++++
+ .../SpkUnsavedChangesAnnouncement.class.st    |  26 ++
+ .../SpkUpdateAnnouncement.class.st            |   5 +
+ src/Sparkle-Services-CuisClient/package.st    |   1 +
+ src/Sparkle-TestBase-Cuis/GsTestCase.class.st |   8 +
+ src/Sparkle-TestBase-Cuis/package.st          |   1 +
+ .../SpkEvaluatorToolTest.class.st             | 104 ++++++++
+ .../SpkInspectorToolTest.class.st             | 138 ++++++++++
+ src/Sparkle-Tools-Cuis-Test/package.st        |   1 +
+ .../SpkCompilationErrorTool.extension.st      |   9 +
+ .../SpkDebuggerFrameTool.class.st             |   8 +
+ .../SpkDebuggerTool.class.st                  |   8 +
+ .../SpkEvaluatorTool.extension.st             |  58 ++++
+ .../SpkLimitedWriteStream.class.st            |   9 +
+ .../SpkProcessListTool.class.st               |   8 +
+ .../SpkProcessTool.class.st                   |   8 +
+ src/Sparkle-Tools-Cuis/SpkReflection.class.st | 100 +++++++
+ .../SpkTaskspaceTool.extension.st             |   8 +
+ src/Sparkle-Tools-Cuis/package.st             |   1 +
+ 58 files changed, 2372 insertions(+)
+ create mode 100644 src/Sparkle-Headless/SpkConnectionProfile.class.st
+ create mode 100644 src/Sparkle-Headless/SpkConnectionProfileAddedAnnouncement.class.st
+ create mode 100644 src/Sparkle-Headless/SpkConnectionProfileAnnouncement.class.st
+ create mode 100644 src/Sparkle-Headless/SpkConnectionProfileChangedAnnouncement.class.st
+ create mode 100644 src/Sparkle-Headless/SpkConnectionProfileConnectedAnnouncement.class.st
+ create mode 100644 src/Sparkle-Headless/SpkConnectionProfileDisconnectedAnnouncement.class.st
+ create mode 100644 src/Sparkle-Headless/SpkConnectionProfileRemovedAnnouncement.class.st
+ create mode 100644 src/Sparkle-Headless/SpkDirectConnectionProfile.class.st
+ create mode 100644 src/Sparkle-Headless/SpkGCIConnectionProfile.class.st
+ create mode 100644 src/Sparkle-Headless/SpkTaskspace.class.st
+ create mode 100644 src/Sparkle-Headless/package.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkActionCompleteAnnouncement.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkBrokenPromiseError.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkCompilationErrorServiceClient.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkContentsChangedAnnouncement.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkDebuggerFrameDescriptionServiceClient.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkDebuggerFrameServiceClient.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkDebuggerServiceClient.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkEvaluatorServiceClient.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkExplorerServiceClient.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkIdentifiedAnnouncement.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkIndependentExplorerAnnouncement.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkInspectorFieldServiceClient.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkInspectorRawViewServiceClient.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkInspectorServiceClient.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkInspectorSetViewServiceClient.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkNewTaskspaceAnnouncement.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkPaneServiceAnnouncement.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkProcessListServiceClient.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkProcessServiceClient.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkProcessTerminatedServiceClient.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkRuntimeErrorServiceClient.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkSuccessServiceClient.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkTLinkedService.trait.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkTModel.trait.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkTPaneService.trait.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkTPromise.trait.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkTaskspaceRegistryServiceClient.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkTaskspaceResponseAnnouncement.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkTaskspaceServiceClient.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkUnsavedChangesAnnouncement.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/SpkUpdateAnnouncement.class.st
+ create mode 100644 src/Sparkle-Services-CuisClient/package.st
+ create mode 100644 src/Sparkle-TestBase-Cuis/GsTestCase.class.st
+ create mode 100644 src/Sparkle-TestBase-Cuis/package.st
+ create mode 100644 src/Sparkle-Tools-Cuis-Test/SpkEvaluatorToolTest.class.st
+ create mode 100644 src/Sparkle-Tools-Cuis-Test/SpkInspectorToolTest.class.st
+ create mode 100644 src/Sparkle-Tools-Cuis-Test/package.st
+ create mode 100644 src/Sparkle-Tools-Cuis/SpkCompilationErrorTool.extension.st
+ create mode 100644 src/Sparkle-Tools-Cuis/SpkDebuggerFrameTool.class.st
+ create mode 100644 src/Sparkle-Tools-Cuis/SpkDebuggerTool.class.st
+ create mode 100644 src/Sparkle-Tools-Cuis/SpkEvaluatorTool.extension.st
+ create mode 100644 src/Sparkle-Tools-Cuis/SpkLimitedWriteStream.class.st
+ create mode 100644 src/Sparkle-Tools-Cuis/SpkProcessListTool.class.st
+ create mode 100644 src/Sparkle-Tools-Cuis/SpkProcessTool.class.st
+ create mode 100644 src/Sparkle-Tools-Cuis/SpkReflection.class.st
+ create mode 100644 src/Sparkle-Tools-Cuis/SpkTaskspaceTool.extension.st
+ create mode 100644 src/Sparkle-Tools-Cuis/package.st
+
+diff --git a/src/Sparkle-Headless/SpkConnectionProfile.class.st b/src/Sparkle-Headless/SpkConnectionProfile.class.st
+new file mode 100644
+index 0000000..7d2f193
+--- /dev/null
++++ b/src/Sparkle-Headless/SpkConnectionProfile.class.st
+@@ -0,0 +1,235 @@
++"
++A SparkleConnectionProfile contains all the information necessary to establish an in-memory or exteral RSR connection. 
++
++	name:	user-generated name 
++	host:	name of remote server host
++	port:	name of remote server port
++	group: optional field useful to categorize collections of profiles
++	inMemory: use an in memory connection. Ignores host and port. 
++
++	Profiles:  Collection of active profiles used by all Sparkle Launchers
++"
++Class {
++	#name : 'SpkConnectionProfile',
++	#superclass : 'Object',
++	#instVars : [
++		'name',
++		'host',
++		'group',
++		'taskspace'
++	],
++	#classVars : [
++		'ProfileAnnouncer',
++		'Profiles'
++	],
++	#category : 'Sparkle-Headless-Support'
++}
++
++{ #category : 'accessing' }
++SpkConnectionProfile class >> addProfile: connectionProfile [
++
++	(self connectionProfileExists: connectionProfile) ifTrue: [ 
++		self inform: 'Cannot add duplicate named profile'. ^false ].
++	self profiles add: connectionProfile.
++	ProfileAnnouncer announce:
++		(SpkConnectionProfileAddedAnnouncement new profiles:
++			 (Array with: connectionProfile)).
++	^true
++]
++
++{ #category : 'testing' }
++SpkConnectionProfile class >> connectionProfileExists: connectionProfile [
++
++	^ self profiles includes: connectionProfile
++]
++
++{ #category : 'accessing' }
++SpkConnectionProfile class >> initializeProfiles [
++	"self initializeProfiles"
++	Profiles := OrderedCollection new
++]
++
++{ #category : 'class initialization' }
++SpkConnectionProfile class >> profileAnnouncer [
++
++	^ ProfileAnnouncer ifNil: [ ProfileAnnouncer := Announcer new ]
++]
++
++{ #category : 'accessing' }
++SpkConnectionProfile class >> profileChanged: connectionProfile [
++
++	ProfileAnnouncer announce:
++		(SpkConnectionProfileChangedAnnouncement new profiles:
++			 (Array with: connectionProfile))
++]
++
++{ #category : 'accessing' }
++SpkConnectionProfile class >> profiles [
++
++	^ Profiles ifNil: [ 
++		  self initializeProfiles.
++		  Profiles ]
++]
++
++{ #category : 'accessing' }
++SpkConnectionProfile class >> profiles: collection [
++
++	^ Profiles := collection 
++]
++
++{ #category : 'profiles' }
++SpkConnectionProfile class >> removeProfiles: connectionProfiles [
++
++	Profiles removeAll: connectionProfiles.
++	ProfileAnnouncer announce:
++		(SpkConnectionProfileRemovedAnnouncement new profiles:
++			 connectionProfiles)
++]
++
++{ #category : 'ston' }
++SpkConnectionProfile class >> stonAllInstVarNames [
++
++	^ self allInstVarNames copyWithout: #taskspace
++]
++
++{ #category : 'comparing' }
++SpkConnectionProfile >> = connectionProfile [
++
++	^ name = connectionProfile name
++]
++
++{ #category : 'accessing' }
++SpkConnectionProfile >> connection [
++
++	^ taskspace ifNotNil: [ taskspace connection ] ifNil: [ nil ]
++]
++
++{ #category : 'actions' }
++SpkConnectionProfile >> disconnect [
++
++	self connection ifNotNil: [ :conn | 
++		conn close.
++		taskspace := nil.
++		ProfileAnnouncer announce:
++			(SpkConnectionProfileDisconnectedAnnouncement new profiles:
++				 (Array with: self)) ]
++]
++
++{ #category : 'displaying' }
++SpkConnectionProfile >> displayString [
++
++	^ String streamContents: [ :stream | 
++		  stream
++			  nextPutAll: self type;
++			  nextPutAll: ' - ';
++			  nextPutAll: host.
++		  stream ]
++]
++
++{ #category : 'accessing' }
++SpkConnectionProfile >> group [
++
++	^ group
++]
++
++{ #category : 'accessing' }
++SpkConnectionProfile >> group: anObject [
++
++	group := anObject
++]
++
++{ #category : 'comparing' }
++SpkConnectionProfile >> hash [
++
++	^ name identityHash
++]
++
++{ #category : 'accessing' }
++SpkConnectionProfile >> host [
++
++	^ host
++]
++
++{ #category : 'accessing' }
++SpkConnectionProfile >> host: anObject [
++
++	host := anObject
++]
++
++{ #category : 'initialization' }
++SpkConnectionProfile >> initialize [
++
++	super initialize.
++	name := String new.
++	host := String new.
++	group := String new.
++]
++
++{ #category : 'accessing' }
++SpkConnectionProfile >> initializeTaskspaceForConnection: anRSRConnection [
++
++	taskspace := SpkTaskspace forConnection: anRSRConnection.
++	ProfileAnnouncer announce:
++		(SpkConnectionProfileConnectedAnnouncement new profiles:
++			 (Array with: self))
++]
++
++{ #category : 'testing' }
++SpkConnectionProfile >> isConnected [
++
++	^ self connection isNotNil
++]
++
++{ #category : 'testing' }
++SpkConnectionProfile >> isGciProfile [
++
++	^false
++]
++
++{ #category : 'testing' }
++SpkConnectionProfile >> isInsecureProfile [
++
++	^false
++]
++
++{ #category : 'accessing' }
++SpkConnectionProfile >> name [
++
++	^ name
++]
++
++{ #category : 'accessing' }
++SpkConnectionProfile >> name: anObject [
++
++	name := anObject
++]
++
++{ #category : 'actions' }
++SpkConnectionProfile >> newEvaluator [
++
++	taskspace newEvaluator
++]
++
++{ #category : 'actions' }
++SpkConnectionProfile >> newProcessListExplorer [
++
++	taskspace newProcessListExplorer
++]
++
++{ #category : 'copying' }
++SpkConnectionProfile >> postCopy [
++
++	taskspace := nil
++]
++
++{ #category : 'accessing' }
++SpkConnectionProfile >> taskspace [
++
++	^ taskspace
++]
++
++{ #category : 'accessing' }
++SpkConnectionProfile >> type [
++
++	self subclassResponsibility 
++]
+diff --git a/src/Sparkle-Headless/SpkConnectionProfileAddedAnnouncement.class.st b/src/Sparkle-Headless/SpkConnectionProfileAddedAnnouncement.class.st
+new file mode 100644
+index 0000000..d985bd3
+--- /dev/null
++++ b/src/Sparkle-Headless/SpkConnectionProfileAddedAnnouncement.class.st
+@@ -0,0 +1,5 @@
++Class {
++	#name : 'SpkConnectionProfileAddedAnnouncement',
++	#superclass : 'SpkConnectionProfileAnnouncement',
++	#category : 'Sparkle-Headless-Announcements'
++}
+diff --git a/src/Sparkle-Headless/SpkConnectionProfileAnnouncement.class.st b/src/Sparkle-Headless/SpkConnectionProfileAnnouncement.class.st
+new file mode 100644
+index 0000000..eebbf52
+--- /dev/null
++++ b/src/Sparkle-Headless/SpkConnectionProfileAnnouncement.class.st
+@@ -0,0 +1,20 @@
++Class {
++	#name : 'SpkConnectionProfileAnnouncement',
++	#superclass : 'Announcement',
++	#instVars : [
++		'profiles'
++	],
++	#category : 'Sparkle-Headless-Announcements'
++}
++
++{ #category : 'accessing' }
++SpkConnectionProfileAnnouncement >> profiles [
++
++	^ profiles
++]
++
++{ #category : 'accessing' }
++SpkConnectionProfileAnnouncement >> profiles: anObject [
++
++	profiles := anObject
++]
+diff --git a/src/Sparkle-Headless/SpkConnectionProfileChangedAnnouncement.class.st b/src/Sparkle-Headless/SpkConnectionProfileChangedAnnouncement.class.st
+new file mode 100644
+index 0000000..0803766
+--- /dev/null
++++ b/src/Sparkle-Headless/SpkConnectionProfileChangedAnnouncement.class.st
+@@ -0,0 +1,5 @@
++Class {
++	#name : 'SpkConnectionProfileChangedAnnouncement',
++	#superclass : 'SpkConnectionProfileAnnouncement',
++	#category : 'Sparkle-Headless-Announcements'
++}
+diff --git a/src/Sparkle-Headless/SpkConnectionProfileConnectedAnnouncement.class.st b/src/Sparkle-Headless/SpkConnectionProfileConnectedAnnouncement.class.st
+new file mode 100644
+index 0000000..1edc0d9
+--- /dev/null
++++ b/src/Sparkle-Headless/SpkConnectionProfileConnectedAnnouncement.class.st
+@@ -0,0 +1,5 @@
++Class {
++	#name : 'SpkConnectionProfileConnectedAnnouncement',
++	#superclass : 'SpkConnectionProfileAnnouncement',
++	#category : 'Sparkle-Headless-Announcements'
++}
+diff --git a/src/Sparkle-Headless/SpkConnectionProfileDisconnectedAnnouncement.class.st b/src/Sparkle-Headless/SpkConnectionProfileDisconnectedAnnouncement.class.st
+new file mode 100644
+index 0000000..f530414
+--- /dev/null
++++ b/src/Sparkle-Headless/SpkConnectionProfileDisconnectedAnnouncement.class.st
+@@ -0,0 +1,5 @@
++Class {
++	#name : 'SpkConnectionProfileDisconnectedAnnouncement',
++	#superclass : 'SpkConnectionProfileAnnouncement',
++	#category : 'Sparkle-Headless-Announcements'
++}
+diff --git a/src/Sparkle-Headless/SpkConnectionProfileRemovedAnnouncement.class.st b/src/Sparkle-Headless/SpkConnectionProfileRemovedAnnouncement.class.st
+new file mode 100644
+index 0000000..f3b3dfb
+--- /dev/null
++++ b/src/Sparkle-Headless/SpkConnectionProfileRemovedAnnouncement.class.st
+@@ -0,0 +1,5 @@
++Class {
++	#name : 'SpkConnectionProfileRemovedAnnouncement',
++	#superclass : 'SpkConnectionProfileAnnouncement',
++	#category : 'Sparkle-Headless-Announcements'
++}
+diff --git a/src/Sparkle-Headless/SpkDirectConnectionProfile.class.st b/src/Sparkle-Headless/SpkDirectConnectionProfile.class.st
+new file mode 100644
+index 0000000..bdfe020
+--- /dev/null
++++ b/src/Sparkle-Headless/SpkDirectConnectionProfile.class.st
+@@ -0,0 +1,88 @@
++Class {
++	#name : 'SpkDirectConnectionProfile',
++	#superclass : 'SpkConnectionProfile',
++	#instVars : [
++		'port',
++		'inMemory'
++	],
++	#category : 'Sparkle-Headless-Support'
++}
++
++{ #category : 'actions' }
++SpkDirectConnectionProfile >> connect [
++
++	| connectionSpec connection |
++	connectionSpec := inMemory
++		                  ifTrue: [ RsrInMemoryConnectionSpecification new ]
++		                  ifFalse: [ 
++		                  RsrInitiateConnection
++			                  host: host
++			                  port: port asInteger ].
++	connection := connectionSpec connect.
++	self initializeTaskspaceForConnection: connection
++]
++
++{ #category : 'constants' }
++SpkDirectConnectionProfile >> defaultPort [
++
++	^ '29299'
++]
++
++{ #category : 'displaying' }
++SpkDirectConnectionProfile >> displayString [
++
++	| displayString |
++	displayString := super displayString.
++	^ String streamContents: [ :stream | 
++		  displayString putOn: stream.
++		  stream
++			  space;
++			  nextPutAll: '@';
++			  nextPutAll: port;
++			  space.
++		  inMemory ifTrue: [ stream nextPutAll: '(in memory)' ].
++		  stream ]
++]
++
++{ #category : 'accessing' }
++SpkDirectConnectionProfile >> inMemory [
++
++	^ inMemory
++]
++
++{ #category : 'accessing' }
++SpkDirectConnectionProfile >> inMemory: anObject [
++
++	inMemory := anObject
++]
++
++{ #category : 'initialization' }
++SpkDirectConnectionProfile >> initialize [
++
++	super initialize.
++	port := self defaultPort.
++	inMemory := false
++]
++
++{ #category : 'testing' }
++SpkDirectConnectionProfile >> isInsecureProfile [
++
++	^true
++]
++
++{ #category : 'accessing' }
++SpkDirectConnectionProfile >> port [
++
++	^ port
++]
++
++{ #category : 'accessing' }
++SpkDirectConnectionProfile >> port: anObject [
++
++	port := anObject
++]
++
++{ #category : 'accessing' }
++SpkDirectConnectionProfile >> type [ 
++	^'Direct'
++]
+diff --git a/src/Sparkle-Headless/SpkGCIConnectionProfile.class.st b/src/Sparkle-Headless/SpkGCIConnectionProfile.class.st
+new file mode 100644
+index 0000000..3c929b7
+--- /dev/null
++++ b/src/Sparkle-Headless/SpkGCIConnectionProfile.class.st
+@@ -0,0 +1,240 @@
++"
++A connection to a stone using a gci library
++
++    Instance Variables
++	netldi:		netldi name
++	stone:		stone name
++	threadSafe:		currently not exposed - always true for now
++	version:		stone version string
++
++
++    Implementation Points
++"
++Class {
++	#name : 'SpkGCIConnectionProfile',
++	#superclass : 'SpkConnectionProfile',
++	#instVars : [
++		'version',
++		'threadSafe',
++		'stone',
++		'netldi',
++		'user',
++		'password',
++		'path',
++		'session'
++	],
++	#classVars : [
++		'DefaultPath'
++	],
++	#category : 'Sparkle-Headless-Support'
++}
++
++{ #category : 'accessing' }
++SpkGCIConnectionProfile class >> defaultPath [
++
++	^DefaultPath
++]
++
++{ #category : 'accessing' }
++SpkGCIConnectionProfile class >> defaultPath: string [
++
++	DefaultPath := string
++]
++
++{ #category : 'initialization' }
++SpkGCIConnectionProfile class >> initialize [
++
++	DefaultPath := String new
++]
++
++{ #category : 'ston' }
++SpkGCIConnectionProfile class >> stonAllInstVarNames [
++
++	^ super stonAllInstVarNames copyWithout: #session
++]
++
++{ #category : 'actions' }
++SpkGCIConnectionProfile >> connect [
++
++	| connection |
++	"initialize gci library"
++	GciInterface libraryDirectory: path.
++	session := GsSession
++		           newForGsVersion: version
++		           threadSafe: true
++		           stone: stone
++		           host: host
++		           netldi: netldi.
++	session loginWithGsUser: user password: password. "need to analyze result b4 proceeding"
++	connection := self setupRSRConnection.
++	self initializeTaskspaceForConnection: connection
++]
++
++{ #category : 'actions' }
++SpkGCIConnectionProfile >> disconnect [
++	super disconnect.
++	session logout.
++	session := nil
++]
++
++{ #category : 'displaying' }
++SpkGCIConnectionProfile >> displayString [
++
++	| displayString |
++	displayString := super displayString.
++	^ String streamContents: [ :stream | 
++		  displayString putOn: stream.
++		  stream
++			  space;
++			  nextPutAll: version;
++			  space;
++			  nextPutAll: ' on ';
++			  space;
++			  nextPutAll: ' @ ';
++			  nextPutAll: stone;
++			  nextPutAll: netldi.
++		  stream ]
++]
++
++{ #category : 'initialization' }
++SpkGCIConnectionProfile >> initialize [
++
++	super initialize.
++	version := String new.
++	stone := String new.
++	netldi := String new.
++	threadSafe := true. "always true for now"
++	path := self class defaultPath.
++	user := String new.
++	password := String new
++]
++
++{ #category : 'testing' }
++SpkGCIConnectionProfile >> isGciProfile [
++
++	^true
++]
++
++{ #category : 'accessing' }
++SpkGCIConnectionProfile >> netldi [
++
++	^ netldi
++]
++
++{ #category : 'accessing' }
++SpkGCIConnectionProfile >> netldi: anObject [
++
++	netldi := anObject
++]
++
++{ #category : 'accessing' }
++SpkGCIConnectionProfile >> password [
++
++	^ password
++]
++
++{ #category : 'accessing' }
++SpkGCIConnectionProfile >> password: anObject [
++
++	password := anObject
++]
++
++{ #category : 'accessing' }
++SpkGCIConnectionProfile >> path [
++
++	^ path
++]
++
++{ #category : 'accessing' }
++SpkGCIConnectionProfile >> path: anObject [
++
++	path := anObject
++]
++
++{ #category : 'actions' }
++SpkGCIConnectionProfile >> setupRSRConnection [
++
++	"Make and answer an RSR connection"
++
++	| detailBytes initiator thePort token |
++	detailBytes := session
++		               executeStringAndFetchResultByteArray:
++			               '| acceptor port detailBytes |
++		acceptor := RsrGciAcceptConnection port: RsrAcceptConnection wildcardPort.
++		acceptor ensureListening.
++		SessionTemps current
++			at: #PendingConnectionAcceptor
++			put: acceptor.
++		port := acceptor listeningPort.
++		detailBytes := ByteArray new: 18.
++		detailBytes unsigned16At: 1 put: port.
++		detailBytes
++			replaceFrom: 3
++			to: 18
++			with: acceptor token bytes.
++		detailBytes'
++		               maxResultSize: 1024.
++	session executeStringNb: '| connection |
++		connection := (SessionTemps current at: #PendingConnectionAcceptor) waitForConnection.
++		SessionTemps current removeKey: #PendingConnectionAcceptor.
++		connection waitUntilClose.'.
++	thePort := detailBytes unsignedShortAt: 1 bigEndian: true.
++	token := RsrToken bytes: (detailBytes copyFrom: 3 to: 18).
++	initiator := RsrGciInitiateConnection host: host port: thePort token: token.
++	^ initiator connect
++]
++
++{ #category : 'accessing' }
++SpkGCIConnectionProfile >> stone [
++
++	^ stone
++]
++
++{ #category : 'accessing' }
++SpkGCIConnectionProfile >> stone: anObject [
++
++	stone := anObject
++]
++
++{ #category : 'accessing' }
++SpkGCIConnectionProfile >> threadSafe [
++
++	^ threadSafe
++]
++
++{ #category : 'accessing' }
++SpkGCIConnectionProfile >> threadSafe: anObject [
++
++	threadSafe := anObject
++]
++
++{ #category : 'accessing' }
++SpkGCIConnectionProfile >> type [
++
++	^'GCI'
++	
++]
++
++{ #category : 'accessing' }
++SpkGCIConnectionProfile >> user [
++
++	^ user
++]
++
++{ #category : 'accessing' }
++SpkGCIConnectionProfile >> user: anObject [
++
++	user := anObject
++]
++
++{ #category : 'accessing' }
++SpkGCIConnectionProfile >> version [
++
++	^ version
++]
++
++{ #category : 'accessing' }
++SpkGCIConnectionProfile >> version: anObject [
++
++	version := anObject
++]
+diff --git a/src/Sparkle-Headless/SpkTaskspace.class.st b/src/Sparkle-Headless/SpkTaskspace.class.st
+new file mode 100644
+index 0000000..37b234a
+--- /dev/null
++++ b/src/Sparkle-Headless/SpkTaskspace.class.st
+@@ -0,0 +1,252 @@
++"
++Sparkle's main application.
++
++A taskspace represents:
++* The window (possibly windows) being used by a developer or more than one developer collaborating in real-time (e.g. pair-programming).
++* The tools being displayed in the window(s).
++
++Taskspaces have names. They can be persistent in GemStone, so that on login the windows in a taskspace can be reloaded and restored to something close to the state they were in when the developers' last session ended. After a reload, inspectors will be inspecting the same object they were, and code browsers will be showing the same code. Any open debuggers' processes will no longer be live processes.
++
++Responsibilities of this class
++* Provides API for login to an RSR session and either select an existing taskspace or create a new one.
++* By default (class-side #open) opens a GUI to allow the user to do a login and select a taskspace or create a new one
++* Be the Spec2 application for all Sparkle presenters
++* Manage the RSR connection, especially initiating it and closing it
++"
++Class {
++	#name : 'SpkTaskspace',
++	#superclass : 'SpkApplication',
++	#traits : 'SpkTModel',
++	#classTraits : 'SpkTModel classTrait',
++	#instVars : [
++		'connection',
++		'registryService',
++		'taskspaceService',
++		'presenterClassesForServiceTypes',
++		'needEvaluator'
++	],
++	#category : 'Sparkle-Headless'
++}
++
++{ #category : 'activation' }
++SpkTaskspace class >> applicationName [ 
++	^ 'Sparkle Taskspace'
++]
++
++{ #category : 'instance creation' }
++SpkTaskspace class >> forConnection: anRsrConnection [
++
++	^ self new
++		  initializeForConnection: anRsrConnection;
++		  yourself
++]
++
++{ #category : 'transaction management' }
++SpkTaskspace >> abortTransaction [
++
++	^taskspaceService abortTransaction
++]
++
++{ #category : 'transaction management' }
++SpkTaskspace >> beginTransaction [
++
++	^taskspaceService beginTransaction
++]
++
++{ #category : 'transaction management' }
++SpkTaskspace >> commitTransaction [
++
++	^taskspaceService commitTransaction
++]
++
++{ #category : 'accessing' }
++SpkTaskspace >> connection [
++	^ connection
++]
++
++{ #category : 'accessing' }
++SpkTaskspace >> connection: anObject [
++	connection := anObject
++]
++
++{ #category : 'processing announcements' }
++SpkTaskspace >> handleRespondedService: aService [
++
++	aService class == SpkSuccessServiceClient
++		ifFalse: [ self openWindowForService: aService ]
++]
++
++{ #category : 'initialization' }
++SpkTaskspace >> initialize [ 
++	super initialize.
++	needEvaluator := false
++]
++
++{ #category : 'initialization' }
++SpkTaskspace >> initializeForConnection: anRsrConnection [ 
++	connection := anRsrConnection.
++	self initializeRegistryService.
++	
++	"Reply arrives via announcement and sets my taskspaceService"
++	registryService newTaskspace. 
++]
++
++{ #category : 'initialization' }
++SpkTaskspace >> initializeFromTaskspaceService: aTaskspaceService [
++
++	"Open and initialize windows from the given service.
++	This method runs in the UI thread."
++
++	taskspaceService := aTaskspaceService.
++	taskspaceService
++		when: SpkNewExplorerAndPaneAnnouncement
++		send: #receiveNewExplorerAndPaneAnnouncement:
++		to: self.
++	taskspaceService
++		when: SpkTaskspaceResponseAnnouncement
++		send: #receiveTaskspaceResponse:
++		to: self.
++	needEvaluator ifTrue: [ 
++		needEvaluator := false.
++		self newEvaluator ]
++]
++
++{ #category : 'initialization' }
++SpkTaskspace >> initializePresenterClassesForServiceTypes [
++
++	"This is only for pane presenters and services.
++	Elements smaller than panes are handled by the panes themselves."
++
++	presenterClassesForServiceTypes := IdentityDictionary new.
++	^ presenterClassesForServiceTypes
++		  at: SpkCompilationErrorServiceClient put: SpkCompilationErrorPane;
++		  at: SpkDebuggerFrameServiceClient put: SpkDebuggerFramePane;
++		  at: SpkDebuggerServiceClient put: SpkDebuggerPane;
++		  at: SpkInspectorRawViewServiceClient
++		  put: SpkInspectorFieldListView;
++		  at: SpkInspectorSetViewServiceClient
++		  put: SpkInspectorFieldListView;
++		  at: SpkInspectorServiceClient put: SpkInspectorPane;
++		  at: SpkProcessListServiceClient put: SpkProcessListPane;
++		  at: SpkProcessTerminatedServiceClient
++		  put: SpkProcessTerminatedPane;
++		  at: SpkRuntimeErrorServiceClient put: SpkRuntimeErrorPane;
++		  yourself
++]
++
++{ #category : 'initialization' }
++SpkTaskspace >> initializeRegistryService [
++
++	"Note that the use of SpkTaskspaceAnnouncement means that there must be exactly one
++	connection per SparkleTaskspace."
++
++	registryService := SpkTaskspaceRegistryServiceClient new 
++		                   registerWith: connection.
++	registryService
++		when: SpkNewTaskspaceAnnouncement
++		send: #receiveNewTaskspaceAnnouncement:
++		to: self.
++
++	^ registryService
++]
++
++{ #category : 'actions' }
++SpkTaskspace >> newEvaluator [
++
++	"When first connecting, taskspaceService will be 
++	nil since it's coming from the server."
++
++	taskspaceService
++		ifNotNil: [ :tService | 
++			tService newEvaluatorExplorer
++			"Reply comes via announcement" ]
++		ifNil: [ "Defer until service comes in" needEvaluator := true ]
++]
++
++{ #category : 'actions' }
++SpkTaskspace >> newProcessListExplorer [
++
++	taskspaceService newProcessListExplorer
++]
++
++{ #category : 'running' }
++SpkTaskspace >> openEmptyExplorer [
++
++	"Answer a new empty explorer window with a new service as its model."
++
++	| xServ |
++	xServ := SpkExplorerServiceClient new registerWith: connection.
++	^ self openWindowForService: xServ
++]
++
++{ #category : 'running' }
++SpkTaskspace >> openExplorerForService: xService withPaneForService: pService [
++
++	| explorer pane |
++	explorer := self openWindowForService: xService.
++	pane := explorer presenterForService: pService.
++	explorer addInitialPane: pane.
++
++	"For UI tests"
++	self announce: (SpkExplorerOpenedAnnouncement new explorer: explorer)
++]
++
++{ #category : 'running' }
++SpkTaskspace >> openWindowForService: anExplorerService [
++
++	"Answer a new empty explorer window for the given service."
++
++	| explorer |
++	explorer := SpkExplorerWindow
++		            newApplication: self
++		            model: anExplorerService.
++	explorer open.
++	^ explorer
++]
++
++{ #category : 'initialization' }
++SpkTaskspace >> presenterClassesForServiceTypes [
++
++	^ presenterClassesForServiceTypes ifNil: [ 
++		  self initializePresenterClassesForServiceTypes ]
++]
++
++{ #category : 'processing announcements' }
++SpkTaskspace >> receiveNewExplorerAndPaneAnnouncement: announcement [
++
++	self defer: [ 
++		self
++			openExplorerForService: announcement explorer
++			withPaneForService: announcement pane ]
++]
++
++{ #category : 'processing announcements' }
++SpkTaskspace >> receiveNewTaskspaceAnnouncement: anAnnouncement [
++
++	self defer: [ 
++		self initializeFromTaskspaceService: anAnnouncement taskspaceService ]
++]
++
++{ #category : 'processing announcements' }
++SpkTaskspace >> receiveTaskspaceResponse: anAnnouncement [
++
++	self defer: [ self handleRespondedService: anAnnouncement service ]
++]
++
++{ #category : 'transaction management' }
++SpkTaskspace >> setAutomaticTransactionMode [
++
++	^taskspaceService setAutomaticTransactionMode
++]
++
++{ #category : 'transaction management' }
++SpkTaskspace >> setManualTransactionMode [
++
++	^taskspaceService setManualTransactionMode
++]
++
++{ #category : 'running' }
++SpkTaskspace >> start [
++
++	self shouldNotImplement
++]
+diff --git a/src/Sparkle-Headless/package.st b/src/Sparkle-Headless/package.st
+new file mode 100644
+index 0000000..8169c56
+--- /dev/null
++++ b/src/Sparkle-Headless/package.st
+@@ -0,0 +1 @@
++Package { #name : 'Sparkle-Headless' }
+diff --git a/src/Sparkle-Services-CuisClient/SpkActionCompleteAnnouncement.class.st b/src/Sparkle-Services-CuisClient/SpkActionCompleteAnnouncement.class.st
+new file mode 100644
+index 0000000..460e32d
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkActionCompleteAnnouncement.class.st
+@@ -0,0 +1,12 @@
++"
++Sent by client services when a requested announcement has completed successfully.
++This usually means that a promise has been fulfilled.
++
++Used by panes to enable themselves after getting a response from the server.
++
++"
++Class {
++	#name : 'SpkActionCompleteAnnouncement',
++	#superclass : 'Announcement',
++	#category : 'Sparkle-Services-CuisClient-Announcements'
++}
+diff --git a/src/Sparkle-Services-CuisClient/SpkBrokenPromiseError.class.st b/src/Sparkle-Services-CuisClient/SpkBrokenPromiseError.class.st
+new file mode 100644
+index 0000000..b5ccf1e
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkBrokenPromiseError.class.st
+@@ -0,0 +1,18 @@
++Class {
++	#name : 'SpkBrokenPromiseError',
++	#superclass : 'Error',
++	#instVars : [
++		'reason'
++	],
++	#category : 'Sparkle-Services-CuisClient-Support'
++}
++
++{ #category : 'accessing' }
++SpkBrokenPromiseError >> reason [
++	^ reason
++]
++
++{ #category : 'accessing' }
++SpkBrokenPromiseError >> reason: anObject [
++	reason := anObject
++]
+diff --git a/src/Sparkle-Services-CuisClient/SpkCompilationErrorServiceClient.class.st b/src/Sparkle-Services-CuisClient/SpkCompilationErrorServiceClient.class.st
+new file mode 100644
+index 0000000..565a4bd
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkCompilationErrorServiceClient.class.st
+@@ -0,0 +1,7 @@
++Class {
++	#name : 'SpkCompilationErrorServiceClient',
++	#superclass : 'SpkCompilationErrorService',
++	#traits : 'SpkTModel',
++	#classTraits : 'SpkTModel classTrait',
++	#category : 'Sparkle-Services-CuisClient-Services'
++}
+diff --git a/src/Sparkle-Services-CuisClient/SpkContentsChangedAnnouncement.class.st b/src/Sparkle-Services-CuisClient/SpkContentsChangedAnnouncement.class.st
+new file mode 100644
+index 0000000..e3d8154
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkContentsChangedAnnouncement.class.st
+@@ -0,0 +1,18 @@
++Class {
++	#name : 'SpkContentsChangedAnnouncement',
++	#superclass : 'Announcement',
++	#instVars : [
++		'newContents'
++	],
++	#category : 'Sparkle-Services-CuisClient-Announcements'
++}
++
++{ #category : 'accessing' }
++SpkContentsChangedAnnouncement >> newContents [
++	^ newContents
++]
++
++{ #category : 'accessing' }
++SpkContentsChangedAnnouncement >> newContents: anObject [
++	newContents := anObject
++]
+diff --git a/src/Sparkle-Services-CuisClient/SpkDebuggerFrameDescriptionServiceClient.class.st b/src/Sparkle-Services-CuisClient/SpkDebuggerFrameDescriptionServiceClient.class.st
+new file mode 100644
+index 0000000..44da1d3
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkDebuggerFrameDescriptionServiceClient.class.st
+@@ -0,0 +1,41 @@
++Class {
++	#name : 'SpkDebuggerFrameDescriptionServiceClient',
++	#superclass : 'SpkDebuggerFrameDescriptionService',
++	#traits : 'SpkTPromise + SpkTModel + SpkTLinkedService',
++	#classTraits : 'SpkTPromise classTrait + SpkTModel classTrait + SpkTLinkedService classTrait',
++	#category : 'Sparkle-Services-CuisClient-Services'
++}
++
++{ #category : 'as yet unclassified' }
++SpkDebuggerFrameDescriptionServiceClient >> createFrameService [
++
++	"Ask the server for an inspector for the object referred to by this field. 
++	Answer a promise for the result."
++
++	^ remoteSelf createFrameService
++]
++
++{ #category : 'as yet unclassified' }
++SpkDebuggerFrameDescriptionServiceClient >> frameServiceForRequest: aRequestId [
++
++	| promise |
++	"I might already have the necessary service cached."
++	self linkedService ifNotNil: [ :service | ^ service ].
++	"Create and announce a new inspectorService for the object I reference."
++	promise := self createFrameService.
++	promise
++		when: [ :frame | 
++			self linkedService: frame.
++			parentService
++				announceService: frame forRequest: aRequestId;
++				announceActionComplete ]
++		catch: self defaultCatchBlock.
++	^ nil
++]
++
++{ #category : 'printing' }
++SpkDebuggerFrameDescriptionServiceClient >> printOn: aStream [
++
++	aStream << 'DebuggerFrameService '.
++	description printOn: aStream
++]
+diff --git a/src/Sparkle-Services-CuisClient/SpkDebuggerFrameServiceClient.class.st b/src/Sparkle-Services-CuisClient/SpkDebuggerFrameServiceClient.class.st
+new file mode 100644
+index 0000000..72cf7d9
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkDebuggerFrameServiceClient.class.st
+@@ -0,0 +1,65 @@
++Class {
++	#name : 'SpkDebuggerFrameServiceClient',
++	#superclass : 'SpkDebuggerFrameService',
++	#traits : 'SpkTModel + SpkTPromise',
++	#classTraits : 'SpkTModel classTrait + SpkTPromise classTrait',
++	#category : 'Sparkle-Services-CuisClient-Services'
++}
++
++{ #category : 'api' }
++SpkDebuggerFrameServiceClient >> listItems [
++
++	^ localVariables
++]
++
++{ #category : 'as yet unclassified' }
++SpkDebuggerFrameServiceClient >> restart [
++
++	| promise |
++	promise := remoteSelf restart.
++	promise
++		when: [ :ignored | 
++			self
++				updateServices;
++				announceActionComplete ]
++		catch: self defaultCatchBlock
++]
++
++{ #category : 'as yet unclassified' }
++SpkDebuggerFrameServiceClient >> stepInto [
++
++	| promise |
++	promise := remoteSelf stepInto.
++	promise
++		when: [ :ignored | 
++			self
++				updateServices;
++				announceActionComplete ]
++		catch: self defaultCatchBlock
++]
++
++{ #category : 'as yet unclassified' }
++SpkDebuggerFrameServiceClient >> stepOver [
++
++	| promise |
++	promise := remoteSelf stepOver.
++	promise
++		when: [ :ignored | 
++			self
++				updateServices;
++				announceActionComplete ]
++		catch: self defaultCatchBlock
++]
++
++{ #category : 'as yet unclassified' }
++SpkDebuggerFrameServiceClient >> stepThrough [
++
++	| promise |
++	promise := remoteSelf stepThrough.
++	promise
++		when: [ :ignored | 
++			self
++				updateServices;
++				announceActionComplete ]
++		catch: self defaultCatchBlock
++]
+diff --git a/src/Sparkle-Services-CuisClient/SpkDebuggerServiceClient.class.st b/src/Sparkle-Services-CuisClient/SpkDebuggerServiceClient.class.st
+new file mode 100644
+index 0000000..5524224
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkDebuggerServiceClient.class.st
+@@ -0,0 +1,56 @@
++Class {
++	#name : 'SpkDebuggerServiceClient',
++	#superclass : 'SpkDebuggerService',
++	#traits : 'SpkTModel + SpkTPromise + SpkTPaneService',
++	#classTraits : 'SpkTModel classTrait + SpkTPromise classTrait + SpkTPaneService classTrait',
++	#category : 'Sparkle-Services-CuisClient-Services'
++}
++
++{ #category : 'testing' }
++SpkDebuggerServiceClient >> isValid [
++
++	"Does the debugger I represent still have a process to debug?
++	If not, I will be replaced by another service."
++
++	^ replacementService == self
++]
++
++{ #category : 'api' }
++SpkDebuggerServiceClient >> listItems [
++
++	^ frames reverse
++]
++
++{ #category : 'actions' }
++SpkDebuggerServiceClient >> proceed [
++
++	| promise |
++	promise := remoteSelf proceed.
++	promise
++		when: [ :ignored | 
++			self
++				updateServices;
++				announceActionComplete ]
++		catch: self defaultCatchBlock
++]
++
++{ #category : 'private' }
++SpkDebuggerServiceClient >> remoteSelf [
++
++	"Hack to be able to send a remote message from a trait"
++
++	^ remoteSelf
++]
++
++{ #category : 'actions' }
++SpkDebuggerServiceClient >> terminate [
++
++	| promise |
++	promise := remoteSelf terminate.
++	promise
++		when: [ :ignored | 
++			self
++				updateServices;
++				announceActionComplete ]
++		catch: self defaultCatchBlock
++]
+diff --git a/src/Sparkle-Services-CuisClient/SpkEvaluatorServiceClient.class.st b/src/Sparkle-Services-CuisClient/SpkEvaluatorServiceClient.class.st
+new file mode 100644
+index 0000000..d5c6cbd
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkEvaluatorServiceClient.class.st
+@@ -0,0 +1,131 @@
++Class {
++	#name : 'SpkEvaluatorServiceClient',
++	#superclass : 'SpkEvaluatorService',
++	#traits : 'SpkTModel + SpkTPromise',
++	#classTraits : 'SpkTModel classTrait + SpkTPromise classTrait',
++	#instVars : [
++		'hasUnsavedChanges',
++		'inspectorService'
++	],
++	#category : 'Sparkle-Services-CuisClient-Services'
++}
++
++{ #category : 'actions' }
++SpkEvaluatorServiceClient >> acceptFor: requestId [
++
++	"Send my text to the server to be evaluated, announce the returned object or error that results."
++
++	| promise |
++	promise := remoteSelf accept.
++	promise
++		when: [ :newService | 
++			self
++				updateHasUnsavedChanges;
++				updateServices.
++			parentService
++				announceService: newService forRequest: requestId;
++				announceActionComplete ]
++		catch: self defaultCatchBlock
++]
++
++{ #category : 'actions' }
++SpkEvaluatorServiceClient >> cancel [
++
++	"Send a cancel to the server, with the text being canceled, to be recorded so the cancel
++	can be undone."
++
++	self flag: #TODO.
++	"Cancel operates at the level of an individual evaluator, so should be part of an evaluator service,
++	not the workspace service, which can have many evaluators."
++	self notYetImplemented: 'Cancel'
++]
++
++{ #category : 'actions' }
++SpkEvaluatorServiceClient >> debugFor: requestId [
++
++	"Send my text to the server to be evaluated, announce the returned object or error that results."
++
++	| promise |
++	promise := remoteSelf debug.
++	promise
++		when: [ :newService | 
++			self
++				updateHasUnsavedChanges;
++				updateServices.
++			parentService
++				announceService: newService forRequest: requestId;
++				announceActionComplete ]
++		catch: self defaultCatchBlock
++]
++
++{ #category : 'actions' }
++SpkEvaluatorServiceClient >> debugIt [
++
++	self flag: #TODO.
++	"Debug it operates at the level of an individual evaluator, so should be part of an evaluator service,
++	not the workspace service, which can have many evaluators."
++	self notYetImplemented: 'Debug it'
++]
++
++{ #category : 'actions' }
++SpkEvaluatorServiceClient >> doIt [
++
++	self flag: #TODO.
++	"Do it operates at the level of an individual evaluator, so should be part of an evaluator service,
++	not the workspace service, which can have many evaluators."
++	self notYetImplemented: 'Do it'
++]
++
++{ #category : 'actions' }
++SpkEvaluatorServiceClient >> formatCode [
++
++	self flag: #TODO.
++	"formatCode operates at the level of an individual evaluator, so should be part of an evaluator service,
++	not the workspace service, which can have many evaluators."
++	self notYetImplemented: 'Format Code'
++]
++
++{ #category : 'accessing' }
++SpkEvaluatorServiceClient >> hasUnsavedChanges [
++
++	^ hasUnsavedChanges ifNil: [ self updateHasUnsavedChanges ]
++]
++
++{ #category : 'accessing' }
++SpkEvaluatorServiceClient >> newSourceCode: aString [
++
++	super newSourceCode: aString.
++	self updateHasUnsavedChanges
++]
++
++{ #category : 'actions' }
++SpkEvaluatorServiceClient >> redo [
++
++	"Need to coordinate local redo operations (simple typing and the like) with operations that require
++	the server, such as redoing an accept or cancel. It's not yet clear exactly how to hook that together."
++
++	self notYetImplemented: 'Redo'
++]
++
++{ #category : 'actions' }
++SpkEvaluatorServiceClient >> undo [
++
++	"Need to coordinate local undo operations (simple typing and the like) with operations that require
++	the server, such as undoing an accept or cancel. It's not yet clear exactly how to hook that together.
++	It seems like undo/redo should operate on the scope of the entire workspace window, not on the level
++	of an individual pane."
++
++	self notYetImplemented: 'Undo'
++]
++
++{ #category : 'actions' }
++SpkEvaluatorServiceClient >> updateHasUnsavedChanges [
++
++	| nowHaveUnsavedChanges |
++	nowHaveUnsavedChanges := oldSourceCode ~= newSourceCode.
++	nowHaveUnsavedChanges ~= hasUnsavedChanges ifTrue: [ 
++		hasUnsavedChanges := nowHaveUnsavedChanges.
++		self announce:
++			(SpkUnsavedChangesAnnouncement hasUnsavedChanges: hasUnsavedChanges) ].
++	^ hasUnsavedChanges
++]
+diff --git a/src/Sparkle-Services-CuisClient/SpkExplorerServiceClient.class.st b/src/Sparkle-Services-CuisClient/SpkExplorerServiceClient.class.st
+new file mode 100644
+index 0000000..0fdc63d
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkExplorerServiceClient.class.st
+@@ -0,0 +1,18 @@
++Class {
++	#name : 'SpkExplorerServiceClient',
++	#superclass : 'SpkExplorerService',
++	#traits : 'SpkTModel',
++	#classTraits : 'SpkTModel classTrait',
++	#category : 'Sparkle-Services-CuisClient-Services'
++}
++
++{ #category : 'accessing' }
++SpkExplorerServiceClient >> singlePaneService [
++
++	"This message should only be sent when initializing, when 
++	I'm expected to have exactly one paneService."
++
++	self paneServices size = 1 ifFalse: [ 
++		self error: 'Expected exactly one pane service.' ].
++	self paneServices do: [ :result | ^ result ]
++]
+diff --git a/src/Sparkle-Services-CuisClient/SpkIdentifiedAnnouncement.class.st b/src/Sparkle-Services-CuisClient/SpkIdentifiedAnnouncement.class.st
+new file mode 100644
+index 0000000..73869b2
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkIdentifiedAnnouncement.class.st
+@@ -0,0 +1,34 @@
++"
++Abstract announcement class. Subclasses are used by the service layer to announce things to the presentation layer. 
++All such announcements can carry a request ID, so that the presentation layer can connect the announcement to the request, if it feels the need to.
++
++
++Internal Representation and Key Implementation Points.
++
++    Instance Variables
++	requestId:		<Object> Some object chosen by the requester of an action, to be sent back untouched in the announcement.
++
++
++    Implementation Points
++
++Though the request ID is often just the object making the request, it can be _any_ kind of object. The service layer is prohibited from sending _any_ messages to this object. The object is just put in the announcement that represents the outcome of the request.
++
++"
++Class {
++	#name : 'SpkIdentifiedAnnouncement',
++	#superclass : 'Announcement',
++	#instVars : [
++		'requestId'
++	],
++	#category : 'Sparkle-Services-CuisClient-Announcements'
++}
++
++{ #category : 'accessing' }
++SpkIdentifiedAnnouncement >> requestId [
++	^ requestId
++]
++
++{ #category : 'accessing' }
++SpkIdentifiedAnnouncement >> requestId: anObject [
++	requestId := anObject
++]
+diff --git a/src/Sparkle-Services-CuisClient/SpkIndependentExplorerAnnouncement.class.st b/src/Sparkle-Services-CuisClient/SpkIndependentExplorerAnnouncement.class.st
+new file mode 100644
+index 0000000..4d48e9c
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkIndependentExplorerAnnouncement.class.st
+@@ -0,0 +1,20 @@
++Class {
++	#name : 'SpkIndependentExplorerAnnouncement',
++	#superclass : 'SpkIdentifiedAnnouncement',
++	#instVars : [
++		'xServ'
++	],
++	#category : 'Sparkle-Services-CuisClient-Announcements'
++}
++
++{ #category : 'accessing' }
++SpkIndependentExplorerAnnouncement >> xServ [
++
++	^ xServ
++]
++
++{ #category : 'accessing' }
++SpkIndependentExplorerAnnouncement >> xServ: anObject [
++
++	xServ := anObject
++]
+diff --git a/src/Sparkle-Services-CuisClient/SpkInspectorFieldServiceClient.class.st b/src/Sparkle-Services-CuisClient/SpkInspectorFieldServiceClient.class.st
+new file mode 100644
+index 0000000..7837263
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkInspectorFieldServiceClient.class.st
+@@ -0,0 +1,37 @@
++Class {
++	#name : 'SpkInspectorFieldServiceClient',
++	#superclass : 'SpkInspectorFieldService',
++	#traits : 'SpkTPromise + SpkTModel + SpkTLinkedService',
++	#classTraits : 'SpkTPromise classTrait + SpkTModel classTrait + SpkTLinkedService classTrait',
++	#category : 'Sparkle-Services-CuisClient-Services'
++}
++
++{ #category : 'accessing' }
++SpkInspectorFieldServiceClient >> description [
++
++	^ self columnAt: 2
++]
++
++{ #category : 'inspecting' }
++SpkInspectorFieldServiceClient >> inspectFieldIn: xService forRequest: aRequestId [
++
++	| promise |
++	"I might already have the necessary service cached."
++	self linkedService ifNotNil: [ :service | ^ service ].
++	"Create and announce a new inspectorService for the object I reference."
++	promise := remoteSelf createInspectorServiceIn: xService.
++	promise
++		when: [ :inspector | 
++			self linkedService: inspector.
++			parentService
++				announceService: inspector forRequest: aRequestId;
++				announceActionComplete ]
++		catch: self defaultCatchBlock.
++	^ nil
++]
++
++{ #category : 'accessing' }
++SpkInspectorFieldServiceClient >> name [
++
++	^ self columnAt: 1
++]
+diff --git a/src/Sparkle-Services-CuisClient/SpkInspectorRawViewServiceClient.class.st b/src/Sparkle-Services-CuisClient/SpkInspectorRawViewServiceClient.class.st
+new file mode 100644
+index 0000000..b567bf2
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkInspectorRawViewServiceClient.class.st
+@@ -0,0 +1,13 @@
++Class {
++	#name : 'SpkInspectorRawViewServiceClient',
++	#superclass : 'SpkInspectorRawViewService',
++	#traits : 'SpkTModel',
++	#classTraits : 'SpkTModel classTrait',
++	#category : 'Sparkle-Services-CuisClient-Services'
++}
++
++{ #category : 'api' }
++SpkInspectorRawViewServiceClient >> listItems [
++
++	^ fields
++]
+diff --git a/src/Sparkle-Services-CuisClient/SpkInspectorServiceClient.class.st b/src/Sparkle-Services-CuisClient/SpkInspectorServiceClient.class.st
+new file mode 100644
+index 0000000..7eb0415
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkInspectorServiceClient.class.st
+@@ -0,0 +1,35 @@
++Class {
++	#name : 'SpkInspectorServiceClient',
++	#superclass : 'SpkInspectorService',
++	#traits : 'SpkTModel + SpkTPromise + SpkTPaneService',
++	#classTraits : 'SpkTModel classTrait + SpkTPromise classTrait + SpkTPaneService classTrait',
++	#category : 'Sparkle-Services-CuisClient-Services'
++}
++
++{ #category : 'adding' }
++SpkInspectorServiceClient >> addEvaluator [
++
++	| newEvaluator |
++	newEvaluator := SpkEvaluatorServiceClient new
++		                registerWith: self connection;
++		                parentService: self;
++		                evaluationContext: self;
++		                yourself.
++
++	evaluators add: newEvaluator.
++	^ newEvaluator
++]
++
++{ #category : 'private' }
++SpkInspectorServiceClient >> remoteSelf [
++
++	"Hack to be able to send a remote message from a trait"
++
++	^ remoteSelf
++]
++
++{ #category : 'removing' }
++SpkInspectorServiceClient >> removeEvaluator: anEvaluator [
++
++	evaluators remove: anEvaluator
++]
+diff --git a/src/Sparkle-Services-CuisClient/SpkInspectorSetViewServiceClient.class.st b/src/Sparkle-Services-CuisClient/SpkInspectorSetViewServiceClient.class.st
+new file mode 100644
+index 0000000..721298d
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkInspectorSetViewServiceClient.class.st
+@@ -0,0 +1,13 @@
++Class {
++	#name : 'SpkInspectorSetViewServiceClient',
++	#superclass : 'SpkInspectorSetViewService',
++	#traits : 'SpkTModel',
++	#classTraits : 'SpkTModel classTrait',
++	#category : 'Sparkle-Services-CuisClient-Services'
++}
++
++{ #category : 'api' }
++SpkInspectorSetViewServiceClient >> listItems [
++
++	^ fields
++]
+diff --git a/src/Sparkle-Services-CuisClient/SpkNewTaskspaceAnnouncement.class.st b/src/Sparkle-Services-CuisClient/SpkNewTaskspaceAnnouncement.class.st
+new file mode 100644
+index 0000000..e751f0f
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkNewTaskspaceAnnouncement.class.st
+@@ -0,0 +1,33 @@
++"
++Used to announce a taskspace layout service to a taskspace, so it can open window(s) corresponding to the layout.
++
++Intended to be used for initial opening the windows of a default taskspace or a saved taskspace.
++
++Internal Representation and Key Implementation Points.
++
++    Instance Variables
++	taskspaceLayoutService:		<SpkTaskspaceLayoutServiceClient>
++
++
++    Implementation Points
++"
++Class {
++	#name : 'SpkNewTaskspaceAnnouncement',
++	#superclass : 'Announcement',
++	#instVars : [
++		'taskspaceService'
++	],
++	#category : 'Sparkle-Services-CuisClient-Announcements'
++}
++
++{ #category : 'accessing' }
++SpkNewTaskspaceAnnouncement >> taskspaceService [
++
++	^ taskspaceService
++]
++
++{ #category : 'accessing' }
++SpkNewTaskspaceAnnouncement >> taskspaceService: anObject [
++
++	taskspaceService := anObject
++]
+diff --git a/src/Sparkle-Services-CuisClient/SpkPaneServiceAnnouncement.class.st b/src/Sparkle-Services-CuisClient/SpkPaneServiceAnnouncement.class.st
+new file mode 100644
+index 0000000..3e1137e
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkPaneServiceAnnouncement.class.st
+@@ -0,0 +1,41 @@
++"
++I'm announced when a requested pane service arrives from the server.
++ 
++Internal Representation and Key Implementation Points.
++
++    **Instance Variables**
++-	service:	<RSR client service>		The new service itself.
++
++
++    **Implementation Points**
++
++I will be announced from an RSR internal thread unrelated to any existing thread. A presenter subscribing to me must defer the message to then be handled in the UI thread.
++"
++Class {
++	#name : 'SpkPaneServiceAnnouncement',
++	#superclass : 'SpkIdentifiedAnnouncement',
++	#instVars : [
++		'service'
++	],
++	#category : 'Sparkle-Services-CuisClient-Announcements'
++}
++
++{ #category : 'printing' }
++SpkPaneServiceAnnouncement >> printOn: aStream [
++
++	super printOn: aStream.
++	aStream << ' requestId '.
++	requestId printOn: aStream.
++	aStream << ' service '.
++	service printOn: aStream
++]
++
++{ #category : 'accessing' }
++SpkPaneServiceAnnouncement >> service [
++	^ service
++]
++
++{ #category : 'accessing' }
++SpkPaneServiceAnnouncement >> service: anObject [
++	service := anObject
++]
+diff --git a/src/Sparkle-Services-CuisClient/SpkProcessListServiceClient.class.st b/src/Sparkle-Services-CuisClient/SpkProcessListServiceClient.class.st
+new file mode 100644
+index 0000000..e751cf0
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkProcessListServiceClient.class.st
+@@ -0,0 +1,35 @@
++Class {
++	#name : 'SpkProcessListServiceClient',
++	#superclass : 'SpkProcessListService',
++	#traits : 'SpkTModel + SpkTPromise',
++	#classTraits : 'SpkTModel classTrait + SpkTPromise classTrait',
++	#category : 'Sparkle-Services-CuisClient-Services'
++}
++
++{ #category : 'accessing' }
++SpkProcessListServiceClient >> listItems [
++
++	^self processes sorted:
++			[:a :b |
++				a priority > b priority
++					ifTrue: [true]
++					ifFalse: [a priority = b priority
++									ifTrue: [a nameOrOopHex = b nameOrOopHex
++													ifTrue: [a oop < b oop]
++													ifFalse: [a nameOrOopHex < b nameOrOopHex]]
++									ifFalse: [false]]]
++]
++
++{ #category : 'actions' }
++SpkProcessListServiceClient >> synchronizeTaskspace [
++	"Synchronize everything in the taskspace that has changed."
++	
++	| promise |
++	promise := remoteSelf synchronizeTaskspace.
++	promise
++		when: [ :ignored |
++			self
++				updateServices;
++				announceActionComplete]
++		catch: self defaultCatchBlock
++]
+diff --git a/src/Sparkle-Services-CuisClient/SpkProcessServiceClient.class.st b/src/Sparkle-Services-CuisClient/SpkProcessServiceClient.class.st
+new file mode 100644
+index 0000000..5c2a0b7
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkProcessServiceClient.class.st
+@@ -0,0 +1,44 @@
++Class {
++	#name : 'SpkProcessServiceClient',
++	#superclass : 'SpkProcessService',
++	#traits : 'SpkTModel + SpkTLinkedService + SpkTPromise',
++	#classTraits : 'SpkTModel classTrait + SpkTLinkedService classTrait + SpkTPromise classTrait',
++	#category : 'Sparkle-Services-CuisClient-Services'
++}
++
++{ #category : 'inspecting' }
++SpkProcessServiceClient >> debugInNewExplorer [ 
++
++	| promise |
++	promise := remoteSelf debugInNewExplorer.
++	promise
++		when: [ :ignored | ]
++		catch: self defaultCatchBlock.
++	^ nil
++]
++
++{ #category : 'inspecting' }
++SpkProcessServiceClient >> inspectFieldIn: xService forRequest: aRequestId [
++
++	| promise |
++	"I might already have the necessary service cached."
++	self linkedService ifNotNil: [ :service | ^ service ].
++	"Create and announce a new inspectorService for the object I reference."
++	promise := remoteSelf createInspectorServiceIn: xService.
++	promise
++		when: [ :inspector | 
++			self linkedService: inspector.
++			parentService
++				announceService: inspector forRequest: aRequestId;
++				announceActionComplete ]
++		catch: self defaultCatchBlock.
++	^ nil
++]
++
++{ #category : 'accessing' }
++SpkProcessServiceClient >> nameOrOopHex [
++
++	^name isEmpty
++		ifTrue: [self oop hex]
++		ifFalse: [name]
++]
+diff --git a/src/Sparkle-Services-CuisClient/SpkProcessTerminatedServiceClient.class.st b/src/Sparkle-Services-CuisClient/SpkProcessTerminatedServiceClient.class.st
+new file mode 100644
+index 0000000..ad13f62
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkProcessTerminatedServiceClient.class.st
+@@ -0,0 +1,7 @@
++Class {
++	#name : 'SpkProcessTerminatedServiceClient',
++	#superclass : 'SpkProcessTerminatedService',
++	#traits : 'SpkTModel',
++	#classTraits : 'SpkTModel classTrait',
++	#category : 'Sparkle-Services-CuisClient-Services'
++}
+diff --git a/src/Sparkle-Services-CuisClient/SpkRuntimeErrorServiceClient.class.st b/src/Sparkle-Services-CuisClient/SpkRuntimeErrorServiceClient.class.st
+new file mode 100644
+index 0000000..f24ac7b
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkRuntimeErrorServiceClient.class.st
+@@ -0,0 +1,7 @@
++Class {
++	#name : 'SpkRuntimeErrorServiceClient',
++	#superclass : 'SpkRuntimeErrorService',
++	#traits : 'SpkTModel',
++	#classTraits : 'SpkTModel classTrait',
++	#category : 'Sparkle-Services-CuisClient-Services'
++}
+diff --git a/src/Sparkle-Services-CuisClient/SpkSuccessServiceClient.class.st b/src/Sparkle-Services-CuisClient/SpkSuccessServiceClient.class.st
+new file mode 100644
+index 0000000..8acf344
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkSuccessServiceClient.class.st
+@@ -0,0 +1,5 @@
++Class {
++	#name : 'SpkSuccessServiceClient',
++	#superclass : 'SpkSuccessService',
++	#category : 'Sparkle-Services-CuisClient-Services'
++}
+diff --git a/src/Sparkle-Services-CuisClient/SpkTLinkedService.trait.st b/src/Sparkle-Services-CuisClient/SpkTLinkedService.trait.st
+new file mode 100644
+index 0000000..3ed64b2
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkTLinkedService.trait.st
+@@ -0,0 +1,19 @@
++Trait {
++	#name : 'SpkTLinkedService',
++	#instVars : [
++		'linkedService'
++	],
++	#category : 'Sparkle-Services-CuisClient-Support'
++}
++
++{ #category : 'accessing' }
++SpkTLinkedService >> linkedService [
++
++	^ linkedService
++]
++
++{ #category : 'accessing' }
++SpkTLinkedService >> linkedService: anObject [
++
++	linkedService := anObject
++]
+diff --git a/src/Sparkle-Services-CuisClient/SpkTModel.trait.st b/src/Sparkle-Services-CuisClient/SpkTModel.trait.st
+new file mode 100644
+index 0000000..b65d3a9
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkTModel.trait.st
+@@ -0,0 +1,85 @@
++"
++A trait for Sparkle models that cannot inherit from Model, especially RSR services.
++Allows classes to have subscribers and send announcements to them.
++
++Requirements for use:
++Define an instance variable _announcer, and create accessors for it.
++"
++Trait {
++	#name : 'SpkTModel',
++	#instVars : [
++		'announcer'
++	],
++	#category : 'Sparkle-Services-CuisClient-Support'
++}
++
++{ #category : 'announcing' }
++SpkTModel >> announce: anAnnouncement [
++	self announcer announce: anAnnouncement
++]
++
++{ #category : 'announcing' }
++SpkTModel >> announceActionComplete [
++
++	"Announce that an action has completed.
++	This can happen in any thread"
++
++	self announce: SpkActionCompleteAnnouncement new
++]
++
++{ #category : 'announcing' }
++SpkTModel >> announceService: service forRequest: requestId [
++
++	| announcement |
++	announcement := SpkPaneServiceAnnouncement new
++		                service: service;
++		                requestId: requestId;
++		                yourself.
++	self announce: announcement
++]
++
++{ #category : 'announcing' }
++SpkTModel >> announceUpdate [
++
++	"Announce a generic update announcement"
++
++	self announce: SpkUpdateAnnouncement new
++]
++
++{ #category : 'accessing' }
++SpkTModel >> announcer [
++
++	^ announcer ifNil: [ announcer := Announcer new ]
++]
++
++{ #category : 'work in progress' }
++SpkTModel >> notYetImplemented: aString [
++
++	SpkPresenter notYetImplemented: aString
++]
++
++{ #category : 'accessing' }
++SpkTModel >> unsubscribe: anObject [
++
++	self announcer unsubscribe: anObject
++]
++
++{ #category : 'announcing' }
++SpkTModel >> updateServices [
++
++	"Can be sent in any thread."
++
++	| servicesWithChanges |
++	servicesWithChanges := self updatedServices.
++	self updatedServices: Set new.
++	servicesWithChanges do: [ :each | each announceUpdate ]
++]
++
++{ #category : 'announcing' }
++SpkTModel >> when: anAnnouncementClass send: aSelector to: anObject [
++
++	(self announcer
++		 when: anAnnouncementClass
++		 send: aSelector
++		 to: anObject) makeWeak
++]
+diff --git a/src/Sparkle-Services-CuisClient/SpkTPaneService.trait.st b/src/Sparkle-Services-CuisClient/SpkTPaneService.trait.st
+new file mode 100644
+index 0000000..76f558b
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkTPaneService.trait.st
+@@ -0,0 +1,31 @@
++"
++Things common to all pane-level services
++"
++Trait {
++	#name : 'SpkTPaneService',
++	#category : 'Sparkle-Services-CuisClient-Support'
++}
++
++{ #category : 'announcing' }
++SpkTPaneService >> announceIndependentExplorer: xServ for: requestId [
++
++	| announcement |
++	announcement := SpkIndependentExplorerAnnouncement new
++		                xServ: xServ;
++		                requestId: requestId;
++		                yourself.
++	self announce: announcement
++]
++
++{ #category : 'actions' }
++SpkTPaneService >> moveToNewExplorerFor: requestId [
++
++	| promise |
++	promise := self remoteSelf moveToNewExplorer.
++	promise
++		when: [ :newXServ | 
++			self
++				announceIndependentExplorer: newXServ for: requestId;
++				announceActionComplete ]
++		catch: self defaultCatchBlock
++]
+diff --git a/src/Sparkle-Services-CuisClient/SpkTPromise.trait.st b/src/Sparkle-Services-CuisClient/SpkTPromise.trait.st
+new file mode 100644
+index 0000000..1af6526
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkTPromise.trait.st
+@@ -0,0 +1,21 @@
++"
++Some helpers for users of RsrPromise, especially RSR service clients.
++"
++Trait {
++	#name : 'SpkTPromise',
++	#category : 'Sparkle-Services-CuisClient-Support'
++}
++
++{ #category : 'accessing' }
++SpkTPromise >> defaultCatchBlock [
++
++	^ [ :reason | self signalPromiseBrokenBecause: reason ]
++]
++
++{ #category : 'signalling' }
++SpkTPromise >> signalPromiseBrokenBecause: aReason [
++
++	SpkBrokenPromiseError new
++		reason: aReason;
++		signal
++]
+diff --git a/src/Sparkle-Services-CuisClient/SpkTaskspaceRegistryServiceClient.class.st b/src/Sparkle-Services-CuisClient/SpkTaskspaceRegistryServiceClient.class.st
+new file mode 100644
+index 0000000..a5d9edd
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkTaskspaceRegistryServiceClient.class.st
+@@ -0,0 +1,29 @@
++Class {
++	#name : 'SpkTaskspaceRegistryServiceClient',
++	#superclass : 'SpkTaskspaceRegistryService',
++	#traits : 'SpkTPromise + SpkTModel',
++	#classTraits : 'SpkTPromise classTrait + SpkTModel classTrait',
++	#category : 'Sparkle-Services-CuisClient-Services'
++}
++
++{ #category : 'remote actions' }
++SpkTaskspaceRegistryServiceClient >> newTaskspace [
++
++	"Creates a new taskspace on the server,
++	and announce it when it arrives."
++
++	| promise |
++	promise := remoteSelf newTaskspace.
++	promise
++		when: [ :tService | 
++			self announce: (SpkNewTaskspaceAnnouncement new
++					 taskspaceService: tService;
++					 yourself) ]
++		catch: self defaultCatchBlock
++]
++
++{ #category : 'remote actions' }
++SpkTaskspaceRegistryServiceClient >> taskspaceServiceNamed: aString [
++
++	^ remoteSelf taskspaceServiceNamed: aString
++]
+diff --git a/src/Sparkle-Services-CuisClient/SpkTaskspaceResponseAnnouncement.class.st b/src/Sparkle-Services-CuisClient/SpkTaskspaceResponseAnnouncement.class.st
+new file mode 100644
+index 0000000..9062c4c
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkTaskspaceResponseAnnouncement.class.st
+@@ -0,0 +1,28 @@
++Class {
++	#name : 'SpkTaskspaceResponseAnnouncement',
++	#superclass : 'Announcement',
++	#instVars : [
++		'service'
++	],
++	#category : 'Sparkle-Services-CuisClient-Announcements'
++}
++
++{ #category : 'instance creation' }
++SpkTaskspaceResponseAnnouncement class >> service: aService [
++
++	^self new
++		service: aService;
++		yourself
++]
++
++{ #category : 'accessing' }
++SpkTaskspaceResponseAnnouncement >> service [
++
++	^ service
++]
++
++{ #category : 'accessing' }
++SpkTaskspaceResponseAnnouncement >> service: anObject [
++
++	service := anObject
++]
+diff --git a/src/Sparkle-Services-CuisClient/SpkTaskspaceServiceClient.class.st b/src/Sparkle-Services-CuisClient/SpkTaskspaceServiceClient.class.st
+new file mode 100644
+index 0000000..f6930bb
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkTaskspaceServiceClient.class.st
+@@ -0,0 +1,107 @@
++Class {
++	#name : 'SpkTaskspaceServiceClient',
++	#superclass : 'SpkTaskspaceService',
++	#traits : 'SpkTModel + SpkTPromise',
++	#classTraits : 'SpkTModel classTrait + SpkTPromise classTrait',
++	#category : 'Sparkle-Services-CuisClient-Services'
++}
++
++{ #category : 'transaction management' }
++SpkTaskspaceServiceClient >> abortTransaction [
++	"Abort the current transaction"
++
++	| promise |
++	promise := remoteSelf abortTransaction.
++	promise
++		when: [ :newService |
++			self updateServices.
++			self announce: (SpkTaskspaceResponseAnnouncement service: newService)]
++		catch: self defaultCatchBlock
++]
++
++{ #category : 'private' }
++SpkTaskspaceServiceClient >> announceNewExplorerAndPane: anExplorerAndPaneService [
++
++	self updateServices.
++	self announce: (SpkNewExplorerAndPaneAnnouncement
++			 explorer: anExplorerAndPaneService explorer
++			 pane: anExplorerAndPaneService pane)
++]
++
++{ #category : 'transaction management' }
++SpkTaskspaceServiceClient >> beginTransaction [
++	"Begin a new transaction"
++
++	| promise |
++	promise := remoteSelf beginTransaction.
++	promise
++		when: [ :newService |
++			self updateServices.
++			self announce: (SpkTaskspaceResponseAnnouncement service: newService)]
++		catch: self defaultCatchBlock
++]
++
++{ #category : 'transaction management' }
++SpkTaskspaceServiceClient >> commitTransaction [
++	"Commit the current transaction"
++
++	| promise |
++	promise := remoteSelf commitTransaction.
++	promise
++		when: [ :newService |
++			self updateServices.
++			self announce: (SpkTaskspaceResponseAnnouncement service: newService)]
++		catch: self defaultCatchBlock
++]
++
++{ #category : 'actions' }
++SpkTaskspaceServiceClient >> newEvaluatorExplorer [
++
++	| promise |
++	promise := remoteSelf newEvaluatorExplorer.
++	promise
++		when: [ :xpService | 
++			self
++				announceNewExplorerAndPane: xpService;
++				updateServices ]
++		catch: self defaultCatchBlock
++]
++
++{ #category : 'actions' }
++SpkTaskspaceServiceClient >> newProcessListExplorer [
++
++	| promise |
++	promise := remoteSelf newProcessListExplorer.
++	promise
++		when: [ :xpService | 
++			self
++				announceNewExplorerAndPane: xpService;
++				updateServices ]
++		catch: self defaultCatchBlock
++]
++
++{ #category : 'transaction management' }
++SpkTaskspaceServiceClient >> setAutomaticTransactionMode [
++	"Switch to automatic transaction mode"
++
++	| promise |
++	promise := remoteSelf setAutomaticTransactionMode.
++	promise
++		when: [ :newService |
++			self updateServices.
++			self announce: (SpkTaskspaceResponseAnnouncement service: newService)]
++		catch: self defaultCatchBlock
++]
++
++{ #category : 'transaction management' }
++SpkTaskspaceServiceClient >> setManualTransactionMode [
++	"Switch to manual transaction mode"
++
++	| promise |
++	promise := remoteSelf setManualTransactionMode.
++	promise
++		when: [ :newService |
++			self updateServices.
++			self announce: (SpkTaskspaceResponseAnnouncement service: newService)]
++		catch: self defaultCatchBlock
++]
+diff --git a/src/Sparkle-Services-CuisClient/SpkUnsavedChangesAnnouncement.class.st b/src/Sparkle-Services-CuisClient/SpkUnsavedChangesAnnouncement.class.st
+new file mode 100644
+index 0000000..b48be8e
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkUnsavedChangesAnnouncement.class.st
+@@ -0,0 +1,26 @@
++Class {
++	#name : 'SpkUnsavedChangesAnnouncement',
++	#superclass : 'Announcement',
++	#instVars : [
++		'hasUnsavedChanges'
++	],
++	#category : 'Sparkle-Services-CuisClient-Announcements'
++}
++
++{ #category : 'testing' }
++SpkUnsavedChangesAnnouncement class >> hasUnsavedChanges: aBoolean [
++
++	^ self new
++		  hasUnsavedChanges: aBoolean;
++		  yourself
++]
++
++{ #category : 'accessing' }
++SpkUnsavedChangesAnnouncement >> hasUnsavedChanges [
++	^ hasUnsavedChanges
++]
++
++{ #category : 'accessing' }
++SpkUnsavedChangesAnnouncement >> hasUnsavedChanges: anObject [
++	hasUnsavedChanges := anObject
++]
+diff --git a/src/Sparkle-Services-CuisClient/SpkUpdateAnnouncement.class.st b/src/Sparkle-Services-CuisClient/SpkUpdateAnnouncement.class.st
+new file mode 100644
+index 0000000..126e141
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/SpkUpdateAnnouncement.class.st
+@@ -0,0 +1,5 @@
++Class {
++	#name : 'SpkUpdateAnnouncement',
++	#superclass : 'Announcement',
++	#category : 'Sparkle-Services-CuisClient-Announcements'
++}
+diff --git a/src/Sparkle-Services-CuisClient/package.st b/src/Sparkle-Services-CuisClient/package.st
+new file mode 100644
+index 0000000..8aeccc0
+--- /dev/null
++++ b/src/Sparkle-Services-CuisClient/package.st
+@@ -0,0 +1 @@
++Package { #name : 'Sparkle-Services-CuisClient' }
+diff --git a/src/Sparkle-TestBase-Cuis/GsTestCase.class.st b/src/Sparkle-TestBase-Cuis/GsTestCase.class.st
+new file mode 100644
+index 0000000..e0108ab
+--- /dev/null
++++ b/src/Sparkle-TestBase-Cuis/GsTestCase.class.st
+@@ -0,0 +1,8 @@
++"
++Superclass for tests in common between Pharo and GemStone. Since these inherit from GsTestCase in GemStone, we must provide a GsTestCase in Pharo.
++"
++Class {
++	#name : 'GsTestCase',
++	#superclass : 'TestCase',
++	#category : 'Sparkle-TestBase-Cuis'
++}
+diff --git a/src/Sparkle-TestBase-Cuis/package.st b/src/Sparkle-TestBase-Cuis/package.st
+new file mode 100644
+index 0000000..eec65be
+--- /dev/null
++++ b/src/Sparkle-TestBase-Cuis/package.st
+@@ -0,0 +1 @@
++Package { #name : 'Sparkle-TestBase-Cuis' }
+diff --git a/src/Sparkle-Tools-Cuis-Test/SpkEvaluatorToolTest.class.st b/src/Sparkle-Tools-Cuis-Test/SpkEvaluatorToolTest.class.st
+new file mode 100644
+index 0000000..f73dd3b
+--- /dev/null
++++ b/src/Sparkle-Tools-Cuis-Test/SpkEvaluatorToolTest.class.st
+@@ -0,0 +1,104 @@
++Class {
++	#name : 'SpkEvaluatorToolTest',
++	#superclass : 'SpkTestCase',
++	#instVars : [
++		'taskspaceTool',
++		'explorerTool',
++		'evaluatorTool',
++		'inspectorTool',
++		'resultTool'
++	],
++	#category : 'Sparkle-Tools-Cuis-Test'
++}
++
++{ #category : 'accessing' }
++SpkEvaluatorToolTest >> announcement [
++
++	^SpkExecutionAnnouncement new
++		updatedServices: Set new;
++		yourself
++]
++
++{ #category : 'actions' }
++SpkEvaluatorToolTest >> inspect: anObject [
++
++	inspectorTool := explorerTool newInspectorToolOn: anObject.
++	evaluatorTool := inspectorTool addEvaluator
++]
++
++{ #category : 'running' }
++SpkEvaluatorToolTest >> setUp [
++
++	super setUp.
++	taskspaceTool := SpkTaskspaceTool new.
++	explorerTool := taskspaceTool newExplorerTool
++]
++
++{ #category : 'tests' }
++SpkEvaluatorToolTest >> testCompilationError [
++
++	self inspect: 7.
++
++	evaluatorTool newSourceCode: 'class: name'.
++	resultTool := evaluatorTool acceptAnnouncing: self announcement.
++	self assert: resultTool class equals: SpkCompilationErrorTool
++]
++
++{ #category : 'tests' }
++SpkEvaluatorToolTest >> testExpressionReferencingSelf [
++
++	self inspect: 7.
++
++	evaluatorTool newSourceCode: 'self class name'.
++	resultTool := evaluatorTool acceptAnnouncing: self announcement.
++	self
++		assert: resultTool class equals: SpkInspectorTool;
++		assert: resultTool inspectedObject equals: #SmallInteger.
++
++	evaluatorTool newSourceCode: 'self - 3'.
++	resultTool := evaluatorTool acceptAnnouncing: self announcement.
++	self
++		assert: resultTool class equals: SpkInspectorTool;
++		assert: resultTool inspectedObject equals: 4
++]
++
++{ #category : 'tests' }
++SpkEvaluatorToolTest >> testIndependentExpression [
++
++	self inspect: nil.
++
++	self
++		assert: evaluatorTool newSourceCode equals: '';
++		assert: evaluatorTool oldSourceCode equals: ''.
++	evaluatorTool newSourceCode: '3 + 4'.
++	self
++		assert: evaluatorTool newSourceCode equals: '3 + 4';
++		assert: evaluatorTool oldSourceCode equals: ''.
++	resultTool := evaluatorTool acceptAnnouncing: self announcement.
++	self
++		assert: evaluatorTool newSourceCode equals: '3 + 4';
++		assert: evaluatorTool oldSourceCode equals: '3 + 4';
++		assert: resultTool class equals: SpkInspectorTool;
++		assert: resultTool inspectedObject equals: 7
++]
++
++{ #category : 'tests' }
++SpkEvaluatorToolTest >> testProxyContext [
++
++	self inspect: SpkTestSubclassOfNil basicNew.
++	evaluatorTool newSourceCode: '4 + 3'.
++	resultTool := evaluatorTool acceptAnnouncing: self announcement.
++	self
++		assert: resultTool class equals: SpkInspectorTool;
++		assert: resultTool inspectedObject
++		equals: 'Evaluation message not understood by this object'
++]
++
++{ #category : 'tests' }
++SpkEvaluatorToolTest >> testRuntimeError [
++
++	self inspect: 3.
++	evaluatorTool newSourceCode: 'self zork'.
++	resultTool := evaluatorTool acceptAnnouncing: self announcement.
++	self assert: resultTool class equals: SpkRuntimeErrorTool
++]
+diff --git a/src/Sparkle-Tools-Cuis-Test/SpkInspectorToolTest.class.st b/src/Sparkle-Tools-Cuis-Test/SpkInspectorToolTest.class.st
+new file mode 100644
+index 0000000..931a065
+--- /dev/null
++++ b/src/Sparkle-Tools-Cuis-Test/SpkInspectorToolTest.class.st
+@@ -0,0 +1,138 @@
++Class {
++	#name : 'SpkInspectorToolTest',
++	#superclass : 'SpkToolTest',
++	#category : 'Sparkle-Tools-Cuis-Test'
++}
++
++{ #category : 'support' }
++SpkInspectorToolTest >> fieldToolsSize [ 
++
++	"This assumes the default view for all inspector tools,
++	and that this view is a view with field tools."
++	
++	| view |
++	view := tool views first.
++	^ view fieldTools size.
++]
++
++{ #category : 'accessing' }
++SpkInspectorToolTest >> objectWithErroneousPrintOn [
++
++	^SpkTestClassWithDynamicPrintOn printOnAction: [:stream | Error signal]
++]
++
++{ #category : 'accessing' }
++SpkInspectorToolTest >> objectWithInfinitePrintOn [
++
++	^SpkTestClassWithDynamicPrintOn printOnAction: [:stream | [ stream << 'done yet? ' ] repeat]
++]
++
++{ #category : 'tests' }
++SpkInspectorToolTest >> testClassMembershipDescription [
++
++	self newInspectorToolOn: nil.
++	self
++		assert: tool classMembershipDescription
++		equals: 'an UndefinedObject'.
++
++	self newInspectorToolOn: nil class.
++	self
++		assert: tool classMembershipDescription
++		equals: 'UndefinedObject'.
++
++	self newInspectorToolOn: 42.
++	self assert: tool classMembershipDescription equals: 'a SmallInteger'.
++
++	self newInspectorToolOn: 'Hi!'.
++	self
++		assert: tool classMembershipDescription
++		equals: 'a ' , '' class name asString.
++
++	self newInspectorToolOn: Object new.
++	self assert: tool classMembershipDescription equals: 'an Object'.
++
++	self newInspectorToolOn: SpkTestSubclassOfNil basicNew.
++	self
++		assert: tool classMembershipDescription
++		equals: 'a SpkTestSubclassOfNil'
++]
++
++{ #category : 'tests' }
++SpkInspectorToolTest >> testFieldToolsSize [
++
++	"Here, just testing that we get the right number of FieldTools back."
++
++	self newInspectorToolOn: nil.
++	self assert: self fieldToolsSize equals: 0.
++
++	self newInspectorToolOn: nil class.
++	self assert: self fieldToolsSize equals: 11.
++
++	self newInspectorToolOn: 42.
++	self assert: self fieldToolsSize equals: 0.
++
++	self newInspectorToolOn: 'Hi!'.
++	self assert: self fieldToolsSize equals: 3.
++
++	self newInspectorToolOn: Object new.
++	self assert: self fieldToolsSize equals: 0.
++
++	self newInspectorToolOn: SpkTestSubclassOfNil basicNew.
++	self assert: self fieldToolsSize equals: 2.
++
++	"ZeroDivide has both inherited and declared named instvars"
++	self newInspectorToolOn: ZeroDivide new.
++	self assert: self fieldToolsSize equals: 7.
++
++	"Class with both named and indexed instvars."
++	self newInspectorToolOn: (SpkTestClassWithNamedAndIndexedInstvars new: 5).
++	self assert: self fieldToolsSize equals: 8
++]
++
++{ #category : 'tests' }
++SpkInspectorToolTest >> testOop [
++
++	| object |
++	self newInspectorToolOn: nil.
++	self assert: tool oop equals: nil identityHash.
++	self newInspectorToolOn: 42.
++	self assert: tool oop equals: 42 identityHash.
++	object := Object new.
++	self newInspectorToolOn: object.
++	self assert: tool oop equals: object identityHash.
++	self newInspectorToolOn: SpkTestSubclassOfNil basicNew.
++	self assert: tool oop equals: 0
++]
++
++{ #category : 'tests' }
++SpkInspectorToolTest >> testSelfDescription [
++
++	| description |
++	self newInspectorToolOn: nil.
++	self assert: tool selfDescription equals: 'nil'.
++
++	self newInspectorToolOn: nil class.
++	self assert: tool selfDescription equals: 'UndefinedObject'.
++
++	self newInspectorToolOn: 42.
++	self assert: tool selfDescription equals: '42'.
++
++	self newInspectorToolOn: 'Hi!'.
++	self assert: tool selfDescription equals: '''Hi!'''.
++
++	self newInspectorToolOn: Object new.
++	self assert: tool selfDescription equals: 'an Object'.
++
++	self newInspectorToolOn: SpkTestSubclassOfNil basicNew.
++	self assert: tool selfDescription equals: ''.
++
++	self newInspectorToolOn: self objectWithInfinitePrintOn.
++	description := tool selfDescription.
++	self
++		assert: description size equals: 250000;
++		assert: (description beginsWith: 'done yet? done yet? ');
++		assert: (description endsWith: 'done yet? done yet? ').
++
++	self newInspectorToolOn: self objectWithErroneousPrintOn.
++	self assert: tool selfDescription equals: ''
++]
+diff --git a/src/Sparkle-Tools-Cuis-Test/package.st b/src/Sparkle-Tools-Cuis-Test/package.st
+new file mode 100644
+index 0000000..ce71798
+--- /dev/null
++++ b/src/Sparkle-Tools-Cuis-Test/package.st
+@@ -0,0 +1 @@
++Package { #name : 'Sparkle-Tools-Cuis-Test' }
+diff --git a/src/Sparkle-Tools-Cuis/SpkCompilationErrorTool.extension.st b/src/Sparkle-Tools-Cuis/SpkCompilationErrorTool.extension.st
+new file mode 100644
+index 0000000..888217a
+--- /dev/null
++++ b/src/Sparkle-Tools-Cuis/SpkCompilationErrorTool.extension.st
+@@ -0,0 +1,9 @@
++Extension { #name : 'SpkCompilationErrorTool' }
++
++{ #category : '*Sparkle-Tools-Cuis' }
++SpkCompilationErrorTool >> initializeFrom: aSyntaxErrorNotification [
++
++	sourceCode := aSyntaxErrorNotification errorCode.
++	errorMessage := aSyntaxErrorNotification errorMessage.
++	errorLocation := aSyntaxErrorNotification location
++]
+diff --git a/src/Sparkle-Tools-Cuis/SpkDebuggerFrameTool.class.st b/src/Sparkle-Tools-Cuis/SpkDebuggerFrameTool.class.st
+new file mode 100644
+index 0000000..25cca4a
+--- /dev/null
++++ b/src/Sparkle-Tools-Cuis/SpkDebuggerFrameTool.class.st
+@@ -0,0 +1,8 @@
++"
++On Pharo, just a placeholder so we can reference it in the common dictionary.
++"
++Class {
++	#name : 'SpkDebuggerFrameTool',
++	#superclass : 'SpkTool',
++	#category : 'Sparkle-Tools-Cuis-Tools'
++}
+diff --git a/src/Sparkle-Tools-Cuis/SpkDebuggerTool.class.st b/src/Sparkle-Tools-Cuis/SpkDebuggerTool.class.st
+new file mode 100644
+index 0000000..5f42dd4
+--- /dev/null
++++ b/src/Sparkle-Tools-Cuis/SpkDebuggerTool.class.st
+@@ -0,0 +1,8 @@
++"
++On Pharo, just a placeholder so we can reference it in the common dictionary.
++"
++Class {
++	#name : 'SpkDebuggerTool',
++	#superclass : 'SpkTool',
++	#category : 'Sparkle-Tools-Cuis-Tools'
++}
+diff --git a/src/Sparkle-Tools-Cuis/SpkEvaluatorTool.extension.st b/src/Sparkle-Tools-Cuis/SpkEvaluatorTool.extension.st
+new file mode 100644
+index 0000000..2ba677e
+--- /dev/null
++++ b/src/Sparkle-Tools-Cuis/SpkEvaluatorTool.extension.st
+@@ -0,0 +1,58 @@
++Extension { #name : 'SpkEvaluatorTool' }
++
++{ #category : '*Sparkle-Tools-Cuis' }
++SpkEvaluatorTool >> compilationExceptionClass [
++
++	^ SyntaxErrorNotification
++]
++
++{ #category : '*Sparkle-Tools-Cuis' }
++SpkEvaluatorTool >> compileNewSourceCodeInContext: anObject [
++
++	"Answer a method compiled from my new source code in the context of the given object"
++
++	| compiler class |
++	class := SpkReflection classOf: anObject.
++	compiler := class compiler.
++
++	compiler
++		source: newSourceCode;
++		noPattern: true.
++	^ compiler compileDoit
++]
++
++{ #category : '*Sparkle-Tools-Cuis' }
++SpkEvaluatorTool >> evaluateMethod: method inContext: context [
++
++	"Answer a tool for the result of evaluation"
++
++	| resultObject |
++	[ 
++	resultObject := self innerEvaluateMethod: method inContext: context ]
++		on: Error
++		do: [ :ex | ^ self toolForRuntimeError: ex ].
++	^ explorerTool newInspectorToolOn: resultObject
++]
++
++{ #category : '*Sparkle-Tools-Cuis' }
++SpkEvaluatorTool >> innerEvaluateMethod: method inContext: context [
++
++	
++
++	^ SpkReflection
++		  carefullySend: #withArgs:executeMethod:
++		  withArguments: { 
++				  #(  ).
++				  method }
++		  to: context
++		  ifNotUnderstood: ['Evaluation message not understood by this object']
++		  onError: [:ex | ex pass]
++]
++
++{ #category : '*Sparkle-Tools-Cuis' }
++SpkEvaluatorTool >> toolForRuntimeError: anError [
++
++	^ (SpkRuntimeErrorTool forException: anError)
++		  taskspaceTool: taskspaceTool;
++		  yourself
++]
+diff --git a/src/Sparkle-Tools-Cuis/SpkLimitedWriteStream.class.st b/src/Sparkle-Tools-Cuis/SpkLimitedWriteStream.class.st
+new file mode 100644
+index 0000000..0052661
+--- /dev/null
++++ b/src/Sparkle-Tools-Cuis/SpkLimitedWriteStream.class.st
+@@ -0,0 +1,9 @@
++"
++Pharo has a limited write stream, GemStone does not. 
++SpkLimitedWriteStream exists in both, so can be used by common code.
++"
++Class {
++	#name : 'SpkLimitedWriteStream',
++	#superclass : 'LimitedWriteStream',
++	#category : 'Sparkle-Tools-Cuis-Support'
++}
+diff --git a/src/Sparkle-Tools-Cuis/SpkProcessListTool.class.st b/src/Sparkle-Tools-Cuis/SpkProcessListTool.class.st
+new file mode 100644
+index 0000000..7aa5170
+--- /dev/null
++++ b/src/Sparkle-Tools-Cuis/SpkProcessListTool.class.st
+@@ -0,0 +1,8 @@
++"
++On Pharo, just a placeholder so we can reference it in the common dictionary.
++"
++Class {
++	#name : 'SpkProcessListTool',
++	#superclass : 'SpkTool',
++	#category : 'Sparkle-Tools-Cuis-Tools'
++}
+diff --git a/src/Sparkle-Tools-Cuis/SpkProcessTool.class.st b/src/Sparkle-Tools-Cuis/SpkProcessTool.class.st
+new file mode 100644
+index 0000000..d9ebcf0
+--- /dev/null
++++ b/src/Sparkle-Tools-Cuis/SpkProcessTool.class.st
+@@ -0,0 +1,8 @@
++"
++On Pharo, just a placeholder so we can reference it in the common dictionary.
++"
++Class {
++	#name : 'SpkProcessTool',
++	#superclass : 'SpkTool',
++	#category : 'Sparkle-Tools-Cuis-Tools'
++}
+diff --git a/src/Sparkle-Tools-Cuis/SpkReflection.class.st b/src/Sparkle-Tools-Cuis/SpkReflection.class.st
+new file mode 100644
+index 0000000..608f1ad
+--- /dev/null
++++ b/src/Sparkle-Tools-Cuis/SpkReflection.class.st
+@@ -0,0 +1,100 @@
++"
++Object reflection services for debugging tools,
++with a common interface across GemStone and Pharo.
++
++Debugging tools must not send any message to an object whose behavior is not well-known.
++This class provides ways to determine the class of an object, and read and write its state,
++without sending it any messages.
++"
++Class {
++	#name : 'SpkReflection',
++	#superclass : 'SpkObject',
++	#instVars : [
++		'announcer'
++	],
++	#category : 'Sparkle-Tools-Cuis-Support'
++}
++
++{ #category : 'messaging' }
++SpkReflection class >> carefullySend: aSelector withArguments: argArray to: anObject ifNotUnderstood: notUnderstoodBlock onError: errorBlock [
++
++	| class |
++	class := self classOf: anObject.
++	^ (class canUnderstand: aSelector)
++		  ifTrue: [ 
++			  [thisContext
++				  object: anObject
++				  perform: aSelector
++				  withArguments: argArray
++				  inClass: class]
++						on: Error
++						do: errorBlock]
++		  ifFalse: notUnderstoodBlock
++]
++
++{ #category : 'messaging' }
++SpkReflection class >> carefullySend: aSelector withArguments: argArray to: anObject ifUnsuccessful: aBlock [
++	^ self
++		carefullySend: aSelector
++		withArguments: argArray
++		to: anObject
++		ifNotUnderstood: aBlock
++		onError: [:ex | ex return: aBlock value]
++]
++
++{ #category : 'querying' }
++SpkReflection class >> classOf: anObject [
++
++	"The class is guaranteed to be a Behavior, so we can send it messages that Behavior understands"
++
++	^ thisContext objectClass: anObject
++]
++
++{ #category : 'reading' }
++SpkReflection class >> fetchIndexedInstvarAt: index from: anObject [
++
++	^ thisContext object: anObject basicAt: index
++]
++
++{ #category : 'reading' }
++SpkReflection class >> fetchNamedInstvarAt: index from: anObject [
++
++	^ thisContext object: anObject instVarAt: index
++]
++
++{ #category : 'querying' }
++SpkReflection class >> identifierOf: anObject [
++
++	"In GemStone, identifier is the oop, and it is unique."
++
++	^ self
++		  carefullySend: #identityHash
++		  withArguments: #(  )
++		  to: anObject
++		  ifUnsuccessful: [ "No actual object has an identityHash of zero" 
++		  0 ]
++]
++
++{ #category : 'querying' }
++SpkReflection class >> indexedSizeOf: anObject [
++
++	^ thisContext objectSize: anObject
++]
++
++{ #category : 'querying' }
++SpkReflection class >> isNonMetaclass: anObject [
++
++	"An object is a non-meta iff its class is a metaclass."
++
++	| class |
++	class := self classOf: anObject.
++	^ class isMeta
++]
++
++{ #category : 'querying' }
++SpkReflection class >> namedSizeOf: anObject [
++
++	| class |
++	class := self classOf: anObject.
++	^ class allInstVarNames size
++]
+diff --git a/src/Sparkle-Tools-Cuis/SpkTaskspaceTool.extension.st b/src/Sparkle-Tools-Cuis/SpkTaskspaceTool.extension.st
+new file mode 100644
+index 0000000..bec75d5
+--- /dev/null
++++ b/src/Sparkle-Tools-Cuis/SpkTaskspaceTool.extension.st
+@@ -0,0 +1,8 @@
++Extension { #name : 'SpkTaskspaceTool' }
++
++{ #category : '*Sparkle-Tools-Cuis' }
++SpkTaskspaceTool >> initialize [
++
++	super initialize.
++	name := 'Default Taskspace'
++]
+diff --git a/src/Sparkle-Tools-Cuis/package.st b/src/Sparkle-Tools-Cuis/package.st
+new file mode 100644
+index 0000000..62cd122
+--- /dev/null
++++ b/src/Sparkle-Tools-Cuis/package.st
+@@ -0,0 +1 @@
++Package { #name : 'Sparkle-Tools-Cuis' }
+-- 
+2.53.0.windows.1
+

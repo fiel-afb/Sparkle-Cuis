@@ -1,0 +1,71 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andros <andros@local>
+Date: Mon, 21 Dec 2026 22:54:42 -0300
+Subject: [PATCH 10/16] SpkDebuggerFrameDescriptionServiceClient>>printOn: and
+ two others: nextPutAll: instead of <<
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+printOn: of SpkDebuggerFrameDescriptionServiceClient and
+SpkPaneServiceAnnouncement,
+SpkInspectorToolTest>>objectWithInfinitePrintOn — `<<` -> nextPutAll:.
+Cuis's Stream has no <<; every argument is a literal String, so
+nextPutAll: is the same send. The printOn: of the announcement is
+upstream's ff1bdfa («Add nicer printing of PaneServiceAnnouncements»).
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ .../SpkDebuggerFrameDescriptionServiceClient.class.st        | 3 ++-
+ .../SpkPaneServiceAnnouncement.class.st                      | 5 +++--
+ src/Sparkle-Tools-Cuis-Test/SpkInspectorToolTest.class.st    | 3 ++-
+ 3 files changed, 7 insertions(+), 4 deletions(-)
+
+diff --git a/src/Sparkle-Services-CuisClient/SpkDebuggerFrameDescriptionServiceClient.class.st b/src/Sparkle-Services-CuisClient/SpkDebuggerFrameDescriptionServiceClient.class.st
+index 44da1d3..3470306 100644
+--- a/src/Sparkle-Services-CuisClient/SpkDebuggerFrameDescriptionServiceClient.class.st
++++ b/src/Sparkle-Services-CuisClient/SpkDebuggerFrameDescriptionServiceClient.class.st
+@@ -36,6 +36,7 @@ SpkDebuggerFrameDescriptionServiceClient >> frameServiceForRequest: aRequestId [
+ { #category : 'printing' }
+ SpkDebuggerFrameDescriptionServiceClient >> printOn: aStream [
+ 
+-	aStream << 'DebuggerFrameService '.
++	"Cuis has no Stream>><<"
++	aStream nextPutAll: 'DebuggerFrameService '.
+ 	description printOn: aStream
+ ]
+diff --git a/src/Sparkle-Services-CuisClient/SpkPaneServiceAnnouncement.class.st b/src/Sparkle-Services-CuisClient/SpkPaneServiceAnnouncement.class.st
+index 3e1137e..02784bf 100644
+--- a/src/Sparkle-Services-CuisClient/SpkPaneServiceAnnouncement.class.st
++++ b/src/Sparkle-Services-CuisClient/SpkPaneServiceAnnouncement.class.st
+@@ -23,10 +23,11 @@ Class {
+ { #category : 'printing' }
+ SpkPaneServiceAnnouncement >> printOn: aStream [
+ 
++	"Cuis has no Stream>><<"
+ 	super printOn: aStream.
+-	aStream << ' requestId '.
++	aStream nextPutAll: ' requestId '.
+ 	requestId printOn: aStream.
+-	aStream << ' service '.
++	aStream nextPutAll: ' service '.
+ 	service printOn: aStream
+ ]
+ 
+diff --git a/src/Sparkle-Tools-Cuis-Test/SpkInspectorToolTest.class.st b/src/Sparkle-Tools-Cuis-Test/SpkInspectorToolTest.class.st
+index 931a065..0749aab 100644
+--- a/src/Sparkle-Tools-Cuis-Test/SpkInspectorToolTest.class.st
++++ b/src/Sparkle-Tools-Cuis-Test/SpkInspectorToolTest.class.st
+@@ -24,7 +24,8 @@ SpkInspectorToolTest >> objectWithErroneousPrintOn [
+ { #category : 'accessing' }
+ SpkInspectorToolTest >> objectWithInfinitePrintOn [
+ 
+-	^SpkTestClassWithDynamicPrintOn printOnAction: [:stream | [ stream << 'done yet? ' ] repeat]
++	"Cuis has no Stream>><<"
++	^SpkTestClassWithDynamicPrintOn printOnAction: [:stream | [ stream nextPutAll: 'done yet? ' ] repeat]
+ ]
+ 
+ { #category : 'tests' }
+-- 
+2.53.0.windows.1
+

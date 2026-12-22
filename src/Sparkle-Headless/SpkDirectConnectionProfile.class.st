@@ -11,13 +11,14 @@ Class {
 { #category : 'actions' }
 SpkDirectConnectionProfile >> connect [
 
+	"Cuis String does not implement #asInteger"
 	| connectionSpec connection |
 	connectionSpec := inMemory
 		                  ifTrue: [ RsrInMemoryConnectionSpecification new ]
 		                  ifFalse: [ 
 		                  RsrInitiateConnection
 			                  host: host
-			                  port: port asInteger ].
+			                  port: port asNumber ].
 	connection := connectionSpec connect.
 	self initializeTaskspaceForConnection: connection
 ]

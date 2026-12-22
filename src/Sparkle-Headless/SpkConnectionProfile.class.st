@@ -177,7 +177,8 @@ SpkConnectionProfile >> initializeTaskspaceForConnection: anRSRConnection [
 { #category : 'testing' }
 SpkConnectionProfile >> isConnected [
 
-	^ self connection isNotNil
+	"Cuis has no #isNotNil"
+	^ self connection notNil
 ]
 
 { #category : 'testing' }

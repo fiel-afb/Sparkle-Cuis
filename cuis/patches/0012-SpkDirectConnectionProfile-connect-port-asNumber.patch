@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andros <andros@local>
+Date: Mon, 21 Dec 2026 22:54:43 -0300
+Subject: [PATCH 12/16] SpkDirectConnectionProfile>>connect: port asNumber
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+SpkDirectConnectionProfile>>connect — `port asInteger` -> `port
+asNumber` (the port is a String, defaultPort ^'29299'); a Cuis String
+does not understand asInteger, it does asNumber.
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ src/Sparkle-Headless/SpkDirectConnectionProfile.class.st | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/Sparkle-Headless/SpkDirectConnectionProfile.class.st b/src/Sparkle-Headless/SpkDirectConnectionProfile.class.st
+index 8928ece..0b1c8ca 100644
+--- a/src/Sparkle-Headless/SpkDirectConnectionProfile.class.st
++++ b/src/Sparkle-Headless/SpkDirectConnectionProfile.class.st
+@@ -11,13 +11,14 @@ Class {
+ { #category : 'actions' }
+ SpkDirectConnectionProfile >> connect [
+ 
++	"Cuis String does not implement #asInteger"
+ 	| connectionSpec connection |
+ 	connectionSpec := inMemory
+ 		                  ifTrue: [ RsrInMemoryConnectionSpecification new ]
+ 		                  ifFalse: [ 
+ 		                  RsrInitiateConnection
+ 			                  host: host
+-			                  port: port asInteger ].
++			                  port: port asNumber ].
+ 	connection := connectionSpec connect.
+ 	self initializeTaskspaceForConnection: connection
+ ]
+-- 
+2.53.0.windows.1
+

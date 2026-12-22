@@ -1,0 +1,81 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andros <andros@local>
+Date: Mon, 21 Dec 2026 22:54:42 -0300
+Subject: [PATCH 07/16] SpkEvaluatorTool>>compileNewSourceCodeInContext: the
+ Cuis compiler API
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+SpkEvaluatorTool>>compileNewSourceCodeInContext: — already a platform
+extension: the method is not in Tools-Common; upstream defines it in
+Sparkle-Tools-Pharo/SpkEvaluatorTool.extension.st and
+Sparkle-Tools-GemStone/SpkEvaluatorTool.extension.st, each in its
+dialect (dcb9c97). The replace swaps the Pharo version inside
+Sparkle-Tools-Cuis (category *Sparkle-Tools-Cuis) for a Cuis one: Cuis
+has no Behavior>>compiler nor source:/noPattern:/compileDoit; it uses
+the sequence of
+Compiler>>evaluate:in:to:notifying:ifFail:logged:profiled:
+(compileNoPattern:in:context:notifying:ifFail: + generate +
+methodNode:). A syntax error comes out as SyntaxErrorNotification, the
+platform's compilationExceptionClass. Contract of both upstream versions
+(Pharo compileDoit -> SyntaxErrorNotification; GemStone
+_compileInContext: -> CompileError): answer a method or signal
+compilationExceptionClass, never nil. Probed headless on Cuis 7.8: with
+notifying: nil, Compiler>>notify:at: already signals
+SyntaxErrorNotification (not resumable) before ifFail: for every syntax
+error tried ('class: name', unpaired quote, '3 := 4', '(1 + ', '^^');
+ifFail: would run only on a failure without a notification, and then it
+signals through the compiler's own channel (SyntaxErrorNotification
+class>>inClass:category:withCode:doitFlag:errorMessage:location:)
+instead of answering nil. Covered by upstream's
+SpkEvaluatorToolTest>>testCompilationError (Tools-Cuis-Test).
+
+Upstream-precedent: dcb9c97
+
+Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>
+---
+ .../SpkEvaluatorTool.extension.st             | 25 +++++++++++++------
+ 1 file changed, 18 insertions(+), 7 deletions(-)
+
+diff --git a/src/Sparkle-Tools-Cuis/SpkEvaluatorTool.extension.st b/src/Sparkle-Tools-Cuis/SpkEvaluatorTool.extension.st
+index 2ba677e..c7cd54b 100644
+--- a/src/Sparkle-Tools-Cuis/SpkEvaluatorTool.extension.st
++++ b/src/Sparkle-Tools-Cuis/SpkEvaluatorTool.extension.st
+@@ -10,15 +10,26 @@ SpkEvaluatorTool >> compilationExceptionClass [
+ SpkEvaluatorTool >> compileNewSourceCodeInContext: anObject [
+ 
+ 	"Answer a method compiled from my new source code in the context of the given object"
++	"Cuis compiler API"
++	"Answer a method or signal compilationExceptionClass, as the Pharo and GemStone versions do"
+ 
+-	| compiler class |
++	| class methodNode method |
+ 	class := SpkReflection classOf: anObject.
+-	compiler := class compiler.
+-
+-	compiler
+-		source: newSourceCode;
+-		noPattern: true.
+-	^ compiler compileDoit
++	methodNode := Compiler new
++		compileNoPattern: newSourceCode
++		in: class
++		context: nil
++		notifying: nil
++		ifFail: [ ^ self compilationExceptionClass
++			inClass: class
++			category: nil
++			withCode: newSourceCode
++			doitFlag: true
++			errorMessage: 'Compilation failed'
++			location: 1 ].
++	method := methodNode generate.
++	method methodNode: methodNode.
++	^ method
+ ]
+ 
+ { #category : '*Sparkle-Tools-Cuis' }
+-- 
+2.53.0.windows.1
+

@@ -10,15 +10,26 @@ SpkEvaluatorTool >> compilationExceptionClass [
 SpkEvaluatorTool >> compileNewSourceCodeInContext: anObject [
 
 	"Answer a method compiled from my new source code in the context of the given object"
+	"Cuis compiler API"
+	"Answer a method or signal compilationExceptionClass, as the Pharo and GemStone versions do"
 
-	| compiler class |
+	| class methodNode method |
 	class := SpkReflection classOf: anObject.
-	compiler := class compiler.
-
-	compiler
-		source: newSourceCode;
-		noPattern: true.
-	^ compiler compileDoit
+	methodNode := Compiler new
+		compileNoPattern: newSourceCode
+		in: class
+		context: nil
+		notifying: nil
+		ifFail: [ ^ self compilationExceptionClass
+			inClass: class
+			category: nil
+			withCode: newSourceCode
+			doitFlag: true
+			errorMessage: 'Compilation failed'
+			location: 1 ].
+	method := methodNode generate.
+	method methodNode: methodNode.
+	^ method
 ]
 
 { #category : '*Sparkle-Tools-Cuis' }
